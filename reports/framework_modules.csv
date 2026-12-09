@@ -1,0 +1,73 @@
+year_end,framework,module,standalone_charge
+2025,Solvency II (lens),market,1330.3461
+2025,Solvency II (lens),counterparty_default,387.9274
+2025,Solvency II (lens),life,0.0000
+2025,Solvency II (lens),health,187.7894
+2025,Solvency II (lens),non_life,1798.5524
+2025,Solvency II (lens),operational,156.8948
+2025,Solvency II (lens),REQUIRED,2896.2006
+2025,Solvency II (lens),AVAILABLE,3419.3000
+2025,NAIC P&C RBC,R0,0.0000
+2025,NAIC P&C RBC,R1,19.9011
+2025,NAIC P&C RBC,R2,23.2521
+2025,NAIC P&C RBC,R3,20.0162
+2025,NAIC P&C RBC,R4,406.3986
+2025,NAIC P&C RBC,R5,145.9618
+2025,NAIC P&C RBC,Rcat,72.6174
+2025,NAIC P&C RBC,operational,13.1821
+2025,NAIC P&C RBC,REQUIRED,226.2927
+2025,NAIC P&C RBC,AVAILABLE,777.7984
+2025,AM Best BCAR (approximation),fixed_income,89.3818
+2025,AM Best BCAR (approximation),equity,159.4406
+2025,AM Best BCAR (approximation),interest_rate,47.1197
+2025,AM Best BCAR (approximation),credit,176.7174
+2025,AM Best BCAR (approximation),reserve,1133.9819
+2025,AM Best BCAR (approximation),premium,880.4249
+2025,AM Best BCAR (approximation),business,0.0000
+2025,AM Best BCAR (approximation),catastrophe,233.5514
+2025,AM Best BCAR (approximation),REQUIRED,1538.5866
+2025,AM Best BCAR (approximation),AVAILABLE,2706.7449
+2025,S&P capital adequacy (public-data proxy),reserve,813.0746
+2025,S&P capital adequacy (public-data proxy),premium,1010.9878
+2025,S&P capital adequacy (public-data proxy),catastrophe,721.4192
+2025,S&P capital adequacy (public-data proxy),bond_credit,108.6594
+2025,S&P capital adequacy (public-data proxy),equity,162.2073
+2025,S&P capital adequacy (public-data proxy),reinsurer_credit,64.9157
+2025,S&P capital adequacy (public-data proxy),REQUIRED,1752.6763
+2025,S&P capital adequacy (public-data proxy),AVAILABLE,2349.7000
+2024,Solvency II (lens),market,1394.8126
+2024,Solvency II (lens),counterparty_default,353.5993
+2024,Solvency II (lens),life,0.0000
+2024,Solvency II (lens),health,149.3708
+2024,Solvency II (lens),non_life,1672.8243
+2024,Solvency II (lens),operational,140.2874
+2024,Solvency II (lens),REQUIRED,2791.0454
+2024,Solvency II (lens),AVAILABLE,2835.8000
+2024,NAIC P&C RBC,R0,0.0000
+2024,NAIC P&C RBC,R1,14.9387
+2024,NAIC P&C RBC,R2,19.4213
+2024,NAIC P&C RBC,R3,10.8564
+2024,NAIC P&C RBC,R4,346.1924
+2024,NAIC P&C RBC,R5,130.6323
+2024,NAIC P&C RBC,Rcat,58.5608
+2024,NAIC P&C RBC,operational,11.2674
+2024,NAIC P&C RBC,REQUIRED,193.4245
+2024,NAIC P&C RBC,AVAILABLE,639.3992
+2024,AM Best BCAR (approximation),fixed_income,77.4555
+2024,AM Best BCAR (approximation),equity,160.1490
+2024,AM Best BCAR (approximation),interest_rate,45.9450
+2024,AM Best BCAR (approximation),credit,153.0814
+2024,AM Best BCAR (approximation),reserve,1047.4854
+2024,AM Best BCAR (approximation),premium,754.8119
+2024,AM Best BCAR (approximation),business,0.0000
+2024,AM Best BCAR (approximation),catastrophe,288.8201
+2024,AM Best BCAR (approximation),REQUIRED,1398.6455
+2024,AM Best BCAR (approximation),AVAILABLE,2131.0578
+2024,S&P capital adequacy (public-data proxy),reserve,731.5420
+2024,S&P capital adequacy (public-data proxy),premium,856.8493
+2024,S&P capital adequacy (public-data proxy),catastrophe,1102.4093
+2024,S&P capital adequacy (public-data proxy),bond_credit,99.7485
+2024,S&P capital adequacy (public-data proxy),equity,162.1096
+2024,S&P capital adequacy (public-data proxy),reinsurer_credit,50.3492
+2024,S&P capital adequacy (public-data proxy),REQUIRED,1811.7107
+2024,S&P capital adequacy (public-data proxy),AVAILABLE,1798.0000

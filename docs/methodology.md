@@ -123,3 +123,110 @@ after the action.
 Premium grows at the plan rate; reserves at 60% of it; earnings = underwriting result + investment
 income - interest, after tax; 30% is paid out; investments grow with retained earnings. The BSCR is
 recomputed each year.
+
+## 10. Solvency II SCR (`pccap/frameworks/solvency2.py`)
+
+Standard formula from Commission Delegated Regulation (EU) 2015/35 (consolidated version of 14
+November 2024) and Directive 2009/138/EC Annex IV; article references in
+`solvency2_formula_notes.md`.
+
+```
+SCR  = Basic SCR + operational - LAC DT
+Basic SCR = sqrt(c' R c),  c = (market, counterparty default, life, health, non-life)
+non-life premium and reserve: 3 x sigma x V, with sigma combined per segment from the premium and
+  reserve standard deviations (Annex II) and across segments with the Annex IV matrix
+market: interest rate, equity, spread (by credit quality step and duration), currency (25%), aggregated
+  with the up or down matrix
+counterparty default: type 1 (loss-given-default and default probabilities by credit quality step) and type 2
+operational: min(30% of Basic SCR, max(premium-based, provision-based))
+```
+
+Applied twice. (a) To SiriusPoint International, the Swedish entity, from its public SFCR
+templates, as the real reconciliation test. (b) To the reference group as a hypothetical lens:
+the group is supervised by the BMA and is not subject to Solvency II at group level. In the group
+view the 99.5% aggregate catastrophe loss from the event set replaces the natural catastrophe
+sub-module, and structured securities are treated as non-STS securitisations, which drives the
+market charge (an alternative treatment as corporate bonds is reported as a sensitivity).
+
+## 11. NAIC P&C RBC (`pccap/frameworks/naic_rbc.py`)
+
+2022 edition of the NAIC P&C RBC instructions; page references in `naic_rbc_formula_notes.md`.
+
+```
+Total RBC = [R0 + sqrt(R1^2 + R2^2 + R3^2 + R4^2 + R5^2 + Rcat^2)] x (1 + 3% operational)
+R3 keeps half of the reinsurance credit charge; the other half moves to R4 when the reserve charge
+  exceeds the other credit charge plus that half
+Rcat = sqrt(earthquake^2 + hurricane^2), from net 1-in-100 losses
+ACL = 50% of total RBC;  ratio = total adjusted capital / ACL
+Action levels: company 200%, regulatory 150%, authorized control 100%, mandatory control 70%
+```
+
+This is the property and casualty formula (R0 to R5 and Rcat). It is a different formula from life
+RBC (C-0 to C-4, where C-1 is asset risk). It is applied to a US legal entity built from stated
+assumptions, not to the Bermuda group, and compared with the Authorized Control Level that the
+10-K discloses for SiriusPoint America.
+
+## 12. AM Best BCAR (`pccap/frameworks/bcar.py`)
+
+From AM Best's public criteria (Understanding Global BCAR, Understanding BCAR for US
+Property/Casualty Insurers, Best's Credit Rating Methodology, Catastrophe Analysis, Available
+Capital and Insurance Holding Company Analysis); page references in `bcar_formula_notes.md`.
+
+```
+BCAR = (available capital - net required capital) / available capital x 100, at VaR 95, 99, 99.5, 99.6
+Net required capital = sqrt(B1^2 + B2^2 + B3^2 + (0.5 B4)^2 + (0.5 B4 + B5)^2 + B6^2 + B8^2) + B7
+  B1 fixed income, B2 equity, B3 interest rate, B4 credit, B5 reserves, B6 premium, B7 business, B8 catastrophe
+Assessment at 99.6: strongest > 25, very strong > 10, strong > 0; then adequate, weak, very weak
+```
+
+The published baseline factor tables are used. Company-specific adjustments that AM Best applies
+(reserve deficiency, stability, profitability, growth, size) are not public and are set to
+neutral. This is an approximation from public criteria, not AM Best's model, and its output is an
+indication of level, not a replication of a score.
+
+## 13. S&P capital adequacy proxy (`pccap/frameworks/sp.py`)
+
+S&P's criteria were not accessible. The module is a public-data proxy: lognormal reserve and
+premium charges from the Schedule P volatilities, catastrophe losses from the event set at the
+matching return periods, and scaled BSCR factors for asset and credit risk, at four confidence
+levels taken from the project brief and not verified. Total adjusted capital is US GAAP equity
+less intangibles. No S&P parameter is verified; see `sp_formula_notes.md`.
+
+## 14. Internal economic capital model (`pccap/engines/economic_capital.py`)
+
+One-year Monte Carlo, 200,000 paths, seeded.
+
+| Risk | One-year loss in excess of expectation | Calibration |
+|---|---|---|
+| Reserve, by book | reserve x (X - 1), X lognormal, mean 1 | Schedule P one-year coefficient of variation x back-test scaling; judgement for lines outside Schedule P |
+| Premium, by book | premium x (loss ratio - expected), attritional | Schedule P loss-ratio standard deviation; judgement elsewhere |
+| Catastrophe | annual aggregate net loss - mean | synthetic event set (section 3) |
+| Spread | market value x duration x spread change, non-government bonds | BMA spread shocks (99% TVaR) / 2.665 |
+| Equity | holding x (1 - lognormal return) | 20% volatility |
+| Rate | (bonds x asset duration - reserves x liability duration) x yield change | one-year changes in the 5-year Treasury yield, FRED |
+| Reinsurer credit | defaults x loss given default | one-factor threshold model, as in the separate multi-year credit engine |
+| Operational | lognormal | judgement |
+
+Catastrophe losses appear only in the event set, bond credit losses only in spread risk and
+reinsurer default only in credit risk, so nothing is counted twice. Dependence is a Gaussian copula
+over 26 drivers with correlations taken from the BSCR matrices as a benchmark; a Student-t copula
+with 5 degrees of freedom is the sensitivity. Capital = VaR or TVaR of the total less its mean.
+Allocation is by Euler contributions to TVaR, `E[L_k | L >= VaR] - E[L_k]`, by risk and by segment.
+Return on allocated capital uses disclosed segment underwriting income.
+
+## 15. Integrated capital management (`pccap/analysis/integrated.py`)
+
+Each framework is measured against its own threshold: BSCR target capital level (120% of ECR),
+Solvency II SCR, RBC company action level (200% of ACL), BCAR above 25 at 99.6, and an
+illustrative level for the S&P proxy. Headroom = available capital less the capital needed at the
+threshold. The binding constraint is the framework with the smallest headroom relative to its own
+available capital, among those that apply to the company. Stresses, capital actions, Shapley
+attribution and the three-year projection are run through every framework from the same changed
+inputs. Capital actions carry a label saying whether their terms are hypothetical or a disclosed
+event.
+
+## 16. Gap and undercoverage investigations
+
+`pccap/analysis/gap.py` switches one assumption at a time and records the effect on the model ECR;
+`pccap/analysis/undercoverage.py` standardises the back-test errors and separates bias from
+dispersion. Findings are in `validation.md`.

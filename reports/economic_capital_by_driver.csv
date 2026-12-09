@@ -1,0 +1,27 @@
+category,book,segment,euler_tvar_99
+reserve,ins_accident_health,Insurance & Services,35.1495
+reserve,ins_casualty,Insurance & Services,159.6513
+reserve,ins_other_specialties,Insurance & Services,10.6859
+reserve,ins_property_other,Insurance & Services,10.6125
+reserve,ins_property_catastrophe,Insurance & Services,0.0318
+reserve,re_casualty,Reinsurance,255.6527
+reserve,re_other_specialties,Reinsurance,62.4517
+reserve,re_property_other,Reinsurance,16.3418
+reserve,re_property_catastrophe,Reinsurance,20.1211
+reserve,corporate_runoff,Corporate run-off,55.5953
+premium,ins_accident_health,Insurance & Services,55.0398
+premium,ins_casualty,Insurance & Services,57.6879
+premium,ins_other_specialties,Insurance & Services,18.4031
+premium,ins_property_other,Insurance & Services,14.8149
+premium,ins_property_catastrophe,Insurance & Services,0.0493
+premium,re_casualty,Reinsurance,65.0150
+premium,re_other_specialties,Reinsurance,52.7610
+premium,re_property_other,Reinsurance,16.3560
+premium,re_property_catastrophe,Reinsurance,14.0424
+premium,corporate_runoff,Corporate run-off,0.0000
+catastrophe,all,Reinsurance,64.0462
+spread,all,"Investments, credit and operational",188.7240
+equity,all,"Investments, credit and operational",66.6139
+rate,all,"Investments, credit and operational",90.6579
+credit,all,"Investments, credit and operational",7.1403
+operational,all,"Investments, credit and operational",35.5814

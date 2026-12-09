@@ -923,3 +923,15 @@ capital_requirements:
     value: {level_1: ECR, level_2: TCL}
     source: "D1.18, PDF p.161"
     status: verified
+
+source_verification:
+  value: >-
+    Factor tables 1A, 2A, 2B, 5A, 6B, 6C, 7A, 7B, 8A, 8B, 16G and correlation Tables A, B, C were
+    first read from BMA documents watermarked as drafts and then compared with the rules as made:
+    Insurance (Prudential Standards) (Insurance Group Solvency Requirement) Amendment Rules 2024,
+    BR 17/2024, and (Class 4 and Class 3B Solvency Requirement) Amendment Rules 2024, BR 20/2024,
+    both made 12 March 2024 and operative 31 March 2024. Every value compared is identical. Page
+    numbers cited in this file refer to the draft PDFs; see docs/bscr_source_verification.md for
+    the page mapping and for what was not re-read (Table 1B, Table 4A and text formulas).
+  source: docs/bscr_source_verification.md
+  status: verified

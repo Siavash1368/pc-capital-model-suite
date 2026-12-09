@@ -1,0 +1,515 @@
+# NAIC Property & Casualty Risk-Based Capital (P&C RBC) - formula parameters, 2022 edition.
+#
+# This is the PROPERTY/CASUALTY formula (components R0, R1, R2, R3, R4, R5, Rcat). It is a different
+# formula from the NAIC LIFE RBC formula (components C-0, C-1, C-2, C-3, C-4, where C-1 is asset risk).
+# Nothing in this file applies to a life insurer.
+#
+# Every parameter leaf is {value, source, status[, note]}.
+#   status: verified  -> the value was read on the cited page of the source PDF (text layer, and for the
+#                        PR017/PR018 tables also the rendered page image). "PDF p.N" is the 1-based page
+#                        index of the local file; the printed page number differs (narrative pages are
+#                        printed 1-53 = PDF p.17-69; blank pages carry the form number, e.g. PR017).
+#   status: to_verify -> not stated in this document (value null), or taken from elsewhere / ambiguous.
+#
+# EDITION: all factors are those of the 2022 reporting year. The NAIC updates the PR017/PR018 industry
+# factors every year and changes other factors from time to time; later editions differ. Do not use these
+# values for another reporting year without re-reading that year's instructions.
+
+meta:
+  framework: NAIC P&C RBC
+  jurisdiction: United States (state-based regulation; NAIC model formula)
+  regulator: National Association of Insurance Commissioners (NAIC) / domiciliary state insurance department
+  document_title: "2022 NAIC Property and Casualty Risk-Based Capital Report Including Overview and Instructions for Companies (RBC Forecasting & Instructions)"
+  edition: "2022 (printed date 10/14/2022)"
+  url: "https://secure.in.gov/idoi/files/INRBCP-22.pdf"
+  url_note: "State mirror (Indiana Department of Insurance); every page is watermarked 'not for distribution'"
+  local_file: data/raw/docs/naic_pc_rbc_instructions_2022.pdf
+  pdf_pages: 113
+  pages_used: "3-5, 11-16, 23-30, 33-41, 59, 61-66, 75-78, 80-81, 83, 85-91, 93, 95, 98-101, 104-109"
+  not_transcribed: "PR003-PR005 affiliated investments (PDF p.17-22, 72-74); PR010 replication; PR013 health credit risk; PR015 off-balance sheet collateral; PR019-PR023 and PR025-PR026 health pages other than the factors listed below; PR028 capital notes"
+  formula_family: "P&C RBC: R0-R5 and Rcat. NOT life RBC (C-0 to C-4)."
+
+# ---------------------------------------------------------------------------------------------
+lines_of_business:
+  schedule_p_lines:
+    value:
+      homeowners_farmowners: "H/F - Homeowners/Farmowners Multi-Peril (Schedule P A), column (1)"
+      private_passenger_auto_liability: "PPA - Private Passenger Auto Liability and Medical Payments (B), column (2)"
+      commercial_auto_liability: "CA - Commercial Auto Liability (C), column (3)"
+      workers_compensation: "WC - Workers Compensation (D), column (4)"
+      commercial_multi_peril: "CMP - Commercial Multi-Peril (E), column (5)"
+      medical_professional_liability_occurrence: "MPL Occurrence (F Section 1), column (6)"
+      medical_professional_liability_claims_made: "MPL Claims Made (F Section 2), column (7)"
+      special_liability: "SL - Special Liability (G), column (8)"
+      other_liability: "OL - Other Liability, occurrence and claims made combined (H1 and H2), column (9)"
+      fidelity_surety: "Fidelity / Surety (K), column (10)"
+      special_property: "Special Property (I), column (11)"
+      auto_physical_damage: "Auto Physical Damage (J), column (12)"
+      other_incl_credit_accident_health: "Other (including Credit, Accident and Health) (L), column (13)"
+      financial_mortgage_guaranty: "Financial / Mortgage Guaranty (S), column (14)"
+      international: "INTL - International (M), column (15)"
+      reinsurance_property_and_financial: "Reinsurance A and C combined - property and financial lines (N and P), column (16)"
+      reinsurance_liability: "Reinsurance B - liability (O), column (17)"
+      products_liability: "PL - Products Liability, occurrence and claims made combined (R1 and R2), column (18)"
+      warranty: "Warranty (T), column (19)"
+    source: "Underwriting Risk PR017-PR018 narrative, PDF p.37; column headings of PR017 and PR018, PDF p.86-89"
+    status: verified
+  count:
+    value: 19
+    source: "PDF p.37 ('each of 19 major lines of business')"
+    status: verified
+  accident_and_health_threshold:
+    value: 0.05
+    source: "PDF p.37 and p.41: a company writing 5 percent or more of its premiums in the A&H lines in the current or either of the two preceding years must complete the health pages PR019-PR026 and the Schedule P adjustment"
+    status: verified
+
+# ---------------------------------------------------------------------------------------------
+# R0 - affiliated insurers and miscellaneous off-balance sheet items (outside the square root)
+r0:
+  affiliated_insurers_rule:
+    value: null
+    source: "PR003-PR005, PDF p.17-22 and p.72-74; R0 lines (1)-(8) on PR030, PDF p.105"
+    status: to_verify
+    note: "Not transcribed. The model sets the affiliated-insurer part of R0 to an input amount (zero by assumption)."
+  off_balance_sheet_factors:
+    value:
+      conforming_securities_lending: 0.002
+      other_securities_lending: 0.010
+      other_non_controlled_assets: 0.010
+      guarantees_for_affiliates: 0.010
+      contingent_liabilities: 0.010
+    source: "PR014 Off-Balance Sheet Items and Other Items, lines (1)-(17), PDF p.83; narrative PDF p.33-34"
+    status: verified
+  deferred_tax_asset_factors:
+    value: {ssap101_11a_if_tax_filer_is_regulated_insurer: 0.005, ssap101_11a_otherwise: 0.010, ssap101_11a_if_exempt_from_filing: 0.0, ssap101_11b: 0.010}
+    source: "PR014 lines (18)-(20) and footnote, PDF p.83; narrative lines (19) and (20), PDF p.34 ('placed outside of the covariance adjustment')"
+    status: verified
+  composition:
+    value: "R0 = affiliated US and alien insurers (PR004) + non-controlled assets + guarantees for affiliates + contingent liabilities + SSAP 101 par. 11a and 11b DTA charges"
+    source: "PR030 lines (1)-(14), PDF p.105"
+    status: verified
+
+# ---------------------------------------------------------------------------------------------
+# R1 - asset risk, fixed income
+r1:
+  bond_factors_by_naic_designation:
+    value:
+      us_government: 0.000
+      "1.A": 0.002
+      "1.B": 0.004
+      "1.C": 0.006
+      "1.D": 0.008
+      "1.E": 0.010
+      "1.F": 0.013
+      "1.G": 0.015
+      "2.A": 0.018
+      "2.B": 0.021
+      "2.C": 0.025
+      "3.A": 0.055
+      "3.B": 0.060
+      "3.C": 0.066
+      "4.A": 0.071
+      "4.B": 0.077
+      "4.C": 0.087
+      "5.A": 0.098
+      "5.B": 0.109
+      "5.C": 0.120
+      "6": 0.300
+    source: "PR006 Bonds, lines (1)-(26), PDF p.75"
+    status: verified
+    note: "us_government = line (1): US government full faith and credit, other US government obligations and the NAIC US government money market fund list. Applied to book/adjusted carrying value."
+  bond_size_factor_tiers:
+    value: [[10, 7.8], [90, 1.75], [100, 1.0], [300, 0.8], [null, 0.75]]
+    source: "PR006 Bond Size Factor, PDF p.23 (first 10 issuers x 7.8, next 90 x 1.75, next 100 x 1.0, next 300 x 0.8, over 500 x 0.75)"
+    status: verified
+    note: "Size factor = total weighted issuers / total number of issuers - 1; multiplied by the RBC of bonds subject to the factor (all bonds except line (1)). US government issuers are not counted. Zero at 802 issuers."
+  bond_size_factor_neutral_issuers:
+    value: 802
+    source: "PDF p.23 ('The bond factors assume a portfolio of 802 issuers')"
+    status: verified
+  bond_size_factor_default_when_blank:
+    value: 6.8
+    source: "PR006 line (29) of the blank form, PDF p.75; PDF p.23 (blank issuer count is treated as fewer than 10 issuers)"
+    status: verified
+  cash_factor:
+    value: 0.003
+    source: "PR009 Miscellaneous Assets line (3), PDF p.78; narrative PDF p.25"
+    status: verified
+  cash_equivalents_factor:
+    value: 0.003
+    source: "PR009 line (7), net cash equivalents excluding bonds and exempt money market funds, PDF p.78"
+    status: verified
+  other_short_term_investments_factor:
+    value: 0.003
+    source: "PR009 line (10), PDF p.78; narrative PDF p.25"
+    status: verified
+  mortgage_loans_factor:
+    value: 0.050
+    source: "PR008 Other Long-Term Assets lines (8)-(9), PDF p.77; narrative PDF p.24"
+    status: verified
+  collateral_loans_factor:
+    value: 0.050
+    source: "PR009 line (13), PDF p.78"
+    status: verified
+  rating_to_naic_designation:
+    value: {government: us_government, AAA: "1.A", AA: "1.C", A: "1.F", BBB: "2.B", BB: "3.B", B: "4.B", CCC: "5.B", below_CCC: "6"}
+    source: "NOT in this document. Mapping of rating-agency letter grades to NAIC designation categories is set by the Purposes and Procedures Manual of the NAIC Investment Analysis Office; the middle notch of each letter grade is used here"
+    status: to_verify
+    note: "Needed because the reference company discloses bonds by letter rating, not by NAIC designation."
+  composition:
+    value: "R1 = bonds subject to size factor + bond size factor RBC + off-balance sheet collateral bonds, cash and mortgage loans + mortgage loans, LIHTC, WCFI + collateral loans + cash + cash equivalents + other short-term investments + one half of replication RBC + fixed income asset concentration RBC"
+    source: "PR030 lines (15)-(26), PDF p.105"
+    status: verified
+
+# ---------------------------------------------------------------------------------------------
+# R2 - asset risk, equity
+r2:
+  unaffiliated_common_stock_factor:
+    value: 0.150
+    source: "PR007 Unaffiliated Preferred and Common Stock line (11), PDF p.76; narrative PDF p.24"
+    status: verified
+  unaffiliated_preferred_stock_factors_by_naic_designation:
+    value: {"1": 0.003, "2": 0.010, "3": 0.020, "4": 0.045, "5": 0.100, "6": 0.300}
+    source: "PR007 lines (1)-(6), PDF p.76"
+    status: verified
+  real_estate_factor:
+    value: 0.100
+    source: "PR008 lines (1)-(6), PDF p.77; narrative PDF p.24"
+    status: verified
+  schedule_ba_factor:
+    value: 0.200
+    source: "PR008 line (19), Schedule BA assets excluding collateral loans, LIHTC and WCFI, PDF p.77; narrative PDF p.24"
+    status: verified
+  miscellaneous_asset_factors:
+    value: {receivable_for_securities: 0.020, aggregate_write_ins_for_invested_assets: 0.050, derivatives: 0.050}
+    source: "PR009 lines (1), (2) and (14), PDF p.78"
+    status: verified
+  composition:
+    value: "R2 = affiliated non-insurer and holding company common and preferred stock + unaffiliated preferred and common stock + real estate + Schedule BA assets + receivable for securities + aggregate write-ins for invested assets + derivatives + one half of replication RBC + equity asset concentration RBC"
+    source: "PR031 lines (27)-(50), PDF p.106"
+    status: verified
+
+# ---------------------------------------------------------------------------------------------
+asset_concentration:
+  rule:
+    value: "The RBC factor of the ten largest issuer exposures is charged a second time (the factor is doubled, up to a maximum of 30 percent). Excluded: NAIC 6 bonds and preferred stock, affiliated stock, property and equipment, US government guaranteed bonds, NAIC 1.A-1.G bonds, NAIC 1 preferred stock, diversified mutual funds."
+    source: "PR011 Asset Concentration narrative, PDF p.27-28"
+    status: verified
+  additional_factors:
+    value:
+      bonds: {"2.A": 0.018, "2.B": 0.021, "2.C": 0.025, "3.A": 0.055, "3.B": 0.060, "3.C": 0.066, "4.A": 0.071, "4.B": 0.077, "4.C": 0.087, "5.A": 0.098, "5.B": 0.109, "5.C": 0.120}
+      collateral_loans: 0.050
+      mortgage_loans: 0.050
+      preferred_stock: {"2": 0.010, "3": 0.020, "4": 0.045, "5": 0.100}
+      real_estate: 0.100
+      schedule_ba: 0.100
+      receivable_for_securities: 0.020
+      aggregate_write_ins_for_invested_assets: 0.050
+      derivatives: 0.050
+      unaffiliated_common_stock: 0.150
+    source: "PR011 lines (1)-(32), PDF p.80"
+    status: verified
+    note: "Schedule BA additional factor is 0.100 (base 0.200, total capped at 0.300). Not applied by the model: the ten largest issuers are not disclosed."
+
+# ---------------------------------------------------------------------------------------------
+# R3 - credit risk
+r3:
+  reinsurance_recoverable_stress_factor:
+    value: 1.20
+    source: "PR012 Credit Risk for Receivables narrative, PDF p.28 ('multiplied by 120% to stress the recoverable balance')"
+    status: verified
+    note: "Applied to total recoverable less any reinsurance penalty; reinsurance payable and funds held are then offset (not in excess of the stressed recoverable), then collateral."
+  reinsurer_rating_categories:
+    value:
+      secure_1: {am_best: ["A++"], sp: ["AAA"], moodys: ["Aaa"], fitch: ["AAA"]}
+      secure_2: {am_best: ["A+"], sp: ["AA+", "AA", "AA-"], moodys: ["Aa1", "Aa2", "Aa3"], fitch: ["AA+", "AA", "AA-"]}
+      secure_3: {am_best: ["A"], sp: ["A+", "A"], moodys: ["A1", "A2"], fitch: ["A+", "A"]}
+      secure_4: {am_best: ["A-"], sp: ["A-"], moodys: ["A3"], fitch: ["A-"]}
+      secure_5: {am_best: ["B++", "B+"], sp: ["BBB+", "BBB", "BBB-"], moodys: ["Baa1", "Baa2", "Baa3"], fitch: ["BBB+", "BBB", "BBB-"]}
+      vulnerable_6_or_unrated: {am_best: ["B", "B-", "C++", "C+", "C", "C-", "D", "E", "F"], sp: ["BB+ and lower", "R"], moodys: ["Ba1 and lower"], fitch: ["BB+ and lower", "R"]}
+    source: "Reinsurer Designation Equivalent Rating Category table, PDF p.29"
+    status: verified
+    note: "A reinsurer with no financial strength rating is 'Vulnerable 6 or Unrated'; unrated voluntary pools are Secure 3 (PDF p.29). Public-information ('pi') ratings may not be used (PDF p.30)."
+  reinsurance_factors_collateralized:
+    value: {secure_1: 0.016, secure_2: 0.021, secure_3: 0.028, secure_4: 0.030, secure_5: 0.030, vulnerable_6_or_unrated: 0.030}
+    source: "Reinsurer Designation Equivalent Rating Category and Corresponding Factors, 'Collateralized Amounts Factors' row, PDF p.29"
+    status: verified
+  reinsurance_factors_uncollateralized:
+    value: {secure_1: 0.016, secure_2: 0.021, secure_3: 0.028, secure_4: 0.033, secure_5: 0.051, vulnerable_6_or_unrated: 0.120}
+    source: "Reinsurer Designation Equivalent Rating Category and Corresponding Factors, 'Uncollateralized Amounts Factors' row, PDF p.29"
+    status: verified
+  reinsurance_exempt_cessions:
+    value: ["state mandated involuntary pools and associations", "federal insurance programs", "US parents, subsidiaries and affiliates"]
+    source: "PR012 narrative, PDF p.28"
+    status: verified
+    note: "Cessions to non-affiliates and to ALIEN affiliates are subject to the charge."
+  other_receivable_factors:
+    value: {guaranty_funds_receivable_or_on_deposit: 0.050, investment_income_due_and_accrued: 0.010, recoverable_from_parent_subsidiaries_affiliates: 0.050, amounts_receivable_uninsured_accident_and_health_plans: 0.050, aggregate_write_ins_other_than_invested_assets: 0.050}
+    source: "PR012 lines (3)-(7), PDF p.81; narrative PDF p.29"
+    status: verified
+    note: "PR012 has no line for premiums and agents' balances receivable."
+  embedded_operational_risk_removed:
+    value: true
+    source: "July 2022 newsletter, PDF p.3 (proposal 2021-14-P removed the embedded 2% operational risk from the R3 credit risk component, adopted 28 March 2022)"
+    status: verified
+  composition:
+    value: "R3 = other credit RBC + one half of reinsurance recoverable RBC + the other half unless it is moved to R4 + health credit risk"
+    source: "PR031 lines (51)-(55), PDF p.106"
+    status: verified
+
+# ---------------------------------------------------------------------------------------------
+# R4 - underwriting risk, reserves (PR017)
+r4:
+  industry_average_development:
+    value: {homeowners_farmowners: 1.001, private_passenger_auto_liability: 1.022, commercial_auto_liability: 1.082, workers_compensation: 0.906, commercial_multi_peril: 1.037, medical_professional_liability_occurrence: 0.887, medical_professional_liability_claims_made: 0.983, special_liability: 0.990, other_liability: 0.995, fidelity_surety: 0.842, special_property: 0.993, auto_physical_damage: 1.011, other_incl_credit_accident_health: 0.955, financial_mortgage_guaranty: 0.694, international: 3.041, reinsurance_property_and_financial: 0.917, reinsurance_liability: 1.008, products_liability: 0.867, warranty: 0.998}
+    source: "PR017 line (1), PDF p.86-87 (page images checked); also July 2022 newsletter, PDF p.4"
+    status: verified
+  industry_loss_and_expense_rbc_pct:
+    value: {homeowners_farmowners: 0.213, private_passenger_auto_liability: 0.179, commercial_auto_liability: 0.276, workers_compensation: 0.344, commercial_multi_peril: 0.494, medical_professional_liability_occurrence: 0.383, medical_professional_liability_claims_made: 0.276, special_liability: 0.304, other_liability: 0.531, fidelity_surety: 0.371, special_property: 0.246, auto_physical_damage: 0.155, other_incl_credit_accident_health: 0.220, financial_mortgage_guaranty: 0.179, international: 0.359, reinsurance_property_and_financial: 0.415, reinsurance_liability: 0.656, products_liability: 0.802, warranty: 0.371}
+    source: "PR017 line (4), PDF p.86-87 (page images checked)"
+    status: verified
+  adjustment_for_investment_income:
+    value: {homeowners_farmowners: 0.938, private_passenger_auto_liability: 0.928, commercial_auto_liability: 0.911, workers_compensation: 0.830, commercial_multi_peril: 0.876, medical_professional_liability_occurrence: 0.865, medical_professional_liability_claims_made: 0.883, special_liability: 0.890, other_liability: 0.852, fidelity_surety: 0.940, special_property: 0.966, auto_physical_damage: 0.976, other_incl_credit_accident_health: 0.967, financial_mortgage_guaranty: 0.926, international: 0.874, reinsurance_property_and_financial: 0.901, reinsurance_liability: 0.838, products_liability: 0.841, warranty: 0.940}
+    source: "PR017 line (8), PDF p.86-87 (page images checked); basis (5 percent interest rate) PDF p.38"
+    status: verified
+  company_experience_weight:
+    value: 0.5
+    source: "PR017 line (5): company RBC % = (4) x (3) x 0.5 + (4) x 0.5, PDF p.86; narrative PDF p.38"
+    status: verified
+  company_development_cap:
+    value: 4.0
+    source: "PR017 line 02 narrative, PDF p.37 ('capped at 400 percent')"
+    status: verified
+  base_charge_formula:
+    value: "line (9) = max{0, [((5) + 1) x (8) - 1] x [(6) + (7)]}; zero if (6) + (7) is negative. (5) company RBC %, (8) investment income adjustment, (6) net loss and LAE unpaid, (7) other discount not included in (6)"
+    source: "PR017 line (9), PDF p.86; narrative PDF p.38"
+    status: verified
+  loss_sensitive_discount_direct:
+    value: 0.30
+    source: "PR017 lines 10 and 12 narrative, PDF p.38-39"
+    status: verified
+  loss_sensitive_discount_assumed:
+    value: 0.15
+    source: "PR017 lines 11 and 12 narrative, PDF p.38-39"
+    status: verified
+  loss_concentration_factor_base:
+    value: 0.70
+    source: "PR017 line 14 narrative, PDF p.39: LCF = 0.700 + 0.300 x (reserve of largest Schedule P line / total reserves)"
+    status: verified
+  loss_concentration_factor_slope:
+    value: 0.30
+    source: "PR017 line 14 narrative, PDF p.39"
+    status: verified
+  health_claim_reserves_factor:
+    value: 0.05
+    source: "PR024 Health Claim Reserves lines (1)-(2), PDF p.95; narrative PDF p.59. Line (5) multiplies by the PR017 loss concentration factor"
+    status: verified
+  composition:
+    value: "R4 = one half of reinsurance RBC (when moved from R3) + PR017 reserve RBC + excessive premium growth reserve charge + A&H claim reserves adjusted for LCF"
+    source: "PR032 lines (56)-(60), PDF p.107"
+    status: verified
+
+# ---------------------------------------------------------------------------------------------
+# R5 - underwriting risk, net written premiums (PR018)
+r5:
+  industry_average_loss_and_lae_ratio:
+    value: {homeowners_farmowners: 0.665, private_passenger_auto_liability: 0.793, commercial_auto_liability: 0.761, workers_compensation: 0.664, commercial_multi_peril: 0.661, medical_professional_liability_occurrence: 0.750, medical_professional_liability_claims_made: 0.829, special_liability: 0.585, other_liability: 0.637, fidelity_surety: 0.366, special_property: 0.547, auto_physical_damage: 0.718, other_incl_credit_accident_health: 0.698, financial_mortgage_guaranty: 0.203, international: 1.166, reinsurance_property_and_financial: 0.566, reinsurance_liability: 0.725, products_liability: 0.601, warranty: 0.665}
+    source: "PR018 line (1), PDF p.88-89 (page images checked); also July 2022 newsletter, PDF p.4"
+    status: verified
+  industry_rbc_loss_and_lae_ratio:
+    value: {homeowners_farmowners: 0.936, private_passenger_auto_liability: 0.969, commercial_auto_liability: 1.010, workers_compensation: 1.044, commercial_multi_peril: 0.883, medical_professional_liability_occurrence: 1.668, medical_professional_liability_claims_made: 1.130, special_liability: 0.922, other_liability: 1.013, fidelity_surety: 0.854, special_property: 0.863, auto_physical_damage: 0.836, other_incl_credit_accident_health: 0.935, financial_mortgage_guaranty: 1.598, international: 1.234, reinsurance_property_and_financial: 1.170, reinsurance_liability: 1.322, products_liability: 1.263, warranty: 0.854}
+    source: "PR018 line (4), PDF p.88-89 (page images checked)"
+    status: verified
+  adjustment_for_investment_income:
+    value: {homeowners_farmowners: 0.954, private_passenger_auto_liability: 0.925, commercial_auto_liability: 0.890, workers_compensation: 0.839, commercial_multi_peril: 0.896, medical_professional_liability_occurrence: 0.767, medical_professional_liability_claims_made: 0.827, special_liability: 0.898, other_liability: 0.816, fidelity_surety: 0.904, special_property: 0.949, auto_physical_damage: 0.971, other_incl_credit_accident_health: 0.947, financial_mortgage_guaranty: 0.884, international: 0.905, reinsurance_property_and_financial: 0.893, reinsurance_liability: 0.777, products_liability: 0.774, warranty: 0.904}
+    source: "PR018 line (7), PDF p.88-89 (page images checked); basis (5 percent interest rate) PDF p.40"
+    status: verified
+  catastrophe_lines:
+    value: [homeowners_farmowners, commercial_multi_peril, special_liability, special_property, international, reinsurance_property_and_financial, reinsurance_liability]
+    source: "July 2022 newsletter, PR018 table, lines marked '* Cat Lines', PDF p.4"
+    status: verified
+    note: "Marker only; the newsletter does not explain it further."
+  company_experience_weight:
+    value: 0.5
+    source: "PR018 line (5): company RBC loss and LAE ratio = (3) x (4) x 0.5 + (4) x 0.5, PDF p.88; narrative PDF p.40"
+    status: verified
+  accident_year_loss_ratio_cap:
+    value: 3.0
+    source: "PR018 line 02 narrative, PDF p.39 ('capped at 300 percent')"
+    status: verified
+  underwriting_expense_ratio_cap:
+    value: 4.0
+    source: "PR018 line 06 narrative, PDF p.40 (other underwriting expenses incurred / net written premium; floored at zero, capped at 400 percent)"
+    status: verified
+  base_charge_formula:
+    value: "line (9) = max{0, (8) x [(5) x (7) + (6) - 1]}; zero if (8) is negative. (5) company RBC loss and LAE ratio, (7) investment income adjustment, (6) company underwriting expense ratio, (8) current-year net written premium"
+    source: "PR018 line (9), PDF p.88; narrative PDF p.40"
+    status: verified
+  loss_sensitive_discount_direct:
+    value: 0.30
+    source: "PR018 lines 10 and 12 narrative, PDF p.40"
+    status: verified
+  loss_sensitive_discount_assumed:
+    value: 0.15
+    source: "PR018 lines 11 and 12 narrative, PDF p.40"
+    status: verified
+  premium_concentration_factor_base:
+    value: 0.70
+    source: "PR018 line 14 narrative, PDF p.40: PCF = 0.700 + 0.300 x (NWP of largest Schedule P line / total NWP, U&I Exhibit Part 1B line 35)"
+    status: verified
+  premium_concentration_factor_slope:
+    value: 0.30
+    source: "PR018 line 14 narrative, PDF p.40"
+    status: verified
+  health_premium_factors:
+    value: {other_health: 0.120, other_accident: 0.050, hospital_indemnity_and_specified_disease: 0.035, stop_loss_first_25m: 0.350, stop_loss_excess_of_25m: 0.250, stop_loss_tier_usd: 25000000}
+    source: "PR019 Health Premiums lines (4), (6), (9), (11), (13), (25) and footnote on line (9), PDF p.90"
+    status: verified
+    note: "Applied to earned premium. Comprehensive medical, Medicare supplement, dental and vision, disability income and long-term care use tiered calculations on PR020-PR023 that are not transcribed."
+  composition:
+    value: "R5 = PR018 net written premium RBC + excessive premium growth premium charge + total net health premium RBC + health stabilization reserves"
+    source: "PR032 lines (61)-(65), PDF p.107"
+    status: verified
+
+# ---------------------------------------------------------------------------------------------
+# Excessive premium growth (PR016); the charges enter R4 and R5
+growth_risk:
+  threshold:
+    value: 0.10
+    source: "PR016 Excessive Premium Growth narrative, PDF p.36; line (12), PDF p.85"
+    status: verified
+  annual_growth_rate_cap:
+    value: 0.40
+    source: "PDF p.36 ('Each individual year's growth rate is capped at 40 percent')"
+    status: verified
+  rbc_average_growth_rate_cap:
+    value: 0.30
+    source: "PR016 line (12): selected average growth rate - 10%, capped to fall between 0% and 30%, PDF p.85"
+    status: verified
+  reserve_charge_multiplier:
+    value: 0.45
+    source: "PDF p.36: excess growth x 0.45 applied to net loss and LAE reserves (Schedule P Part 1 Summary)"
+    status: verified
+  premium_charge_multiplier:
+    value: 0.225
+    source: "PDF p.36: excess growth x 0.225 applied to net written premiums"
+    status: verified
+  missing_year_growth_rate:
+    value: 0.40
+    source: "PDF p.36: when only three (two) years of gross written premium are available, 40 percent is assigned to the missing growth rate; start-up default 40 percent"
+    status: verified
+  basis:
+    value: "Three-year average of annual growth rates of gross written premium (direct plus assumed from non-affiliates). For a member of a group the GROUP growth rate is used (all P&C companies with the same NAIC group code). Growth rate is zero if latest-year gross written premium is zero."
+    source: "PDF p.36; PR016 lines (1)-(11), PDF p.85"
+    status: verified
+
+# ---------------------------------------------------------------------------------------------
+# Rcat - catastrophe risk (PR027)
+rcat:
+  perils_in_charge:
+    value: [earthquake, hurricane]
+    source: "PR027 line (4): Rcat = SQRT(L(1)^2 + L(2)^2), PDF p.101; narrative PDF p.62 ('the catastrophe risk charge is for earthquake and hurricane risks only')"
+    status: verified
+  perils_informational_only:
+    value: [wildfire]
+    source: "PR027C heading and PR027 lines (3) and (4a), PDF p.100-101; July 2022 newsletter, PDF p.3 (proposal 2021-17-CR)"
+    status: verified
+    note: "Wildfire is reported but does not enter Rcat in the 2022 edition. Severe convective storm does not appear in this edition."
+  later_edition_perils:
+    value: null
+    source: "Not in the 2022 edition"
+    status: to_verify
+    note: "Whether wildfire or other perils enter Rcat, or are added for information, in later editions must be read from those editions."
+  return_period_years:
+    value: 100
+    source: "PR027A/PR027B lines (6)-(7) reference line (2) 'Worst Year in 100', PDF p.98-99; narrative PDF p.61"
+    status: verified
+  net_modeled_loss_factor:
+    value: 1.000
+    source: "PR027A/PR027B line (6), PDF p.98-99; column (7) narrative, PDF p.63"
+    status: verified
+  contingent_credit_risk_factor:
+    value: 0.018
+    source: "PR027A/PR027B line (7), applied to ceded amounts recoverable less ceded amounts with zero credit risk charge, PDF p.98-99; PDF p.63"
+    status: verified
+  basis:
+    value: "Net modeled losses, aggregate exceedance probability preferred, occurrence basis permitted if consistent with internal risk management; losses only (no LAE); no tax effect offsets and no reinstatement premiums"
+    source: "PDF p.61-63"
+    status: verified
+  exemption_rule:
+    value: "Exempt if 100% of the risk is ceded to US affiliates by pooling or quota share, or insured value - property is less than 50% of surplus, or insured value - property in catastrophe-prone areas is less than 10% of surplus"
+    source: "PDF p.62"
+    status: verified
+  aggregation:
+    value: "Rcat = sqrt(earthquake^2 + hurricane^2), each peril = 1.000 x net 1-in-100 + 0.018 x ceded recoverable"
+    source: "PR027 line (4), PDF p.101"
+    status: verified
+
+# ---------------------------------------------------------------------------------------------
+covariance:
+  formula:
+    value: "Total RBC after covariance before basic operational risk = R0 + SQRT(R1^2 + R2^2 + R3^2 + R4^2 + R5^2 + Rcat^2)"
+    source: "PR032 line (67), PDF p.107; narrative PR030-PR032, PDF p.65"
+    status: verified
+    note: "The narrative (PDF p.65-66) numbers this line (68) and the operational lines (69)-(72); the blank form (PDF p.107) numbers them (67)-(71), with the ACL on (72). The formulas agree."
+  reinsurance_half_credit_rule:
+    value: "L(52) = 0.5 x reinsurance recoverable RBC stays in R3. If reserve RBC L(57) > other credit RBC L(51) + L(52), the other half goes to R4 (L(56)); otherwise the other half stays in R3 (L(53)). L(57) is the PR017 reserve RBC only (before growth and A&H reserve charges); L(51) excludes health credit risk."
+    source: "PR031 lines (51)-(53), PDF p.106; PR032 line (56), PDF p.107; narrative PDF p.65"
+    status: verified
+  reinsurance_half_credit_share:
+    value: 0.5
+    source: "PR031 line (52), PDF p.106"
+    status: verified
+  operational_risk_factor:
+    value: 0.030
+    source: "PR032 line (68): basic operational risk = 0.030 x L(67), PDF p.107; narrative PDF p.66"
+    status: verified
+    note: "Reduced by the C-4a amounts of directly owned US life insurance subsidiaries, not below zero (PR032 lines (69)-(70))."
+  total_rbc:
+    value: "Total RBC after covariance including basic operational risk = L(67) + net basic operational risk"
+    source: "PR032 line (71), PDF p.107"
+    status: verified
+  authorized_control_level_factor:
+    value: 0.5
+    source: "PR032 line (72): ACL RBC including basic operational risk = 0.5 x L(71), PDF p.107; narrative PDF p.66; preamble par. 5, PDF p.11"
+    status: verified
+
+# ---------------------------------------------------------------------------------------------
+action_levels:
+  multiples_of_authorized_control_level:
+    value: {company_action_level: 2.0, regulatory_action_level: 1.5, authorized_control_level: 1.0, mandatory_control_level: 0.7}
+    source: "PR034 Comparison of Total Adjusted Capital to Risk-Based Capital lines (2)-(5), PDF p.109"
+    status: verified
+  order:
+    value: ["None", "Company Action Level", "Regulatory Action Level", "Authorized Control Level", "Mandatory Control Level"]
+    source: "PR034 narrative, PDF p.66"
+    status: verified
+  boundary_convention:
+    value: "below"
+    source: "NOT stated in this document (PR034 says the level is calculated automatically; PDF p.66 says 'None' means total adjusted capital exceeds the minimum). The inequalities are in the Risk-Based Capital (RBC) for Insurers Model Act (#312), not transcribed here"
+    status: to_verify
+    note: "'below': a level is triggered when total adjusted capital is strictly less than that level's RBC amount; capital exactly equal to a threshold triggers the next milder level."
+  trend_test:
+    value: {ratio_lower: 2.0, ratio_upper: 3.0, combined_ratio_above: 1.20, result: "Company Action Level"}
+    source: "PR033 Trend Test line (15) and footnotes, PDF p.108"
+    status: verified
+    note: "Applies when TAC / ACL is between 200% and 300% and the combined ratio exceeds 120%. Combined ratio = (losses + LAE) / earned premium + policyholder dividends / earned premium + (other underwriting expenses + write-ins) / net written premium."
+  typical_outcome:
+    value: 0.985
+    source: "PDF p.66 ('98.5 percent of insurers usually fit into' the None category)"
+    status: verified
+
+# ---------------------------------------------------------------------------------------------
+total_adjusted_capital:
+  formula:
+    value: "TAC = capital and surplus (page 3 line 37) - non-tabular discount on losses and expenses - tabular discount on medical reserves (company and P&C subsidiaries) + AVR of life subsidiaries + 0.5 x dividend liability of life subsidiaries + credit for capital notes"
+    source: "PR029 Calculation of Total Adjusted Capital lines (1)-(14), PDF p.104; narrative PDF p.64-65"
+    status: verified
+  no_affiliates_case:
+    value: "If a company has no affiliates, TAC equals its capital and surplus adjusted for non-tabular discounts"
+    source: "PDF p.65"
+    status: verified
+  ratio_definition:
+    value: "RBC % = total adjusted capital / authorized control level RBC including basic operational risk"
+    source: "PR033 lines (1)-(3), PDF p.108"
+    status: verified

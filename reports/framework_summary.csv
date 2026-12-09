@@ -1,0 +1,11 @@
+framework,scope,basis,applies_to_the_company,required,available,metric,metric_definition,threshold,threshold_capital,headroom,headroom_pct_of_available,unverified_parameters_used,binding,year_end
+BSCR,group,"published formula, verified factors",True,1474.4548,3419.3000,231.9027,"available / required, %","BMA target capital level, 120% of ECR",1769.3458,1649.9542,0.4825,0,False,2025
+Solvency II,group (hypothetical lens),"published formula, verified factors, simplified catastrophe",False,2896.2006,3419.3000,118.0616,"available / required, %",SCR coverage of 100%,2896.2006,523.0994,0.1530,0,False,2025
+US RBC,US legal entity (constructed),"published formula, 2022 factors, entity inputs assumed",True,226.2927,777.7984,343.7134,"TAC / ACL, %","Company Action Level, 200% of ACL",452.5854,325.2130,0.4181,1,False,2025
+BCAR,group,approximation from published criteria,True,1538.5866,2706.7449,43.1573,BCAR at 99.6,BCAR above 25 at 99.6% (strongest),2051.4489,655.2960,0.2421,2,True,2025
+S&P proxy,group,"public-data proxy, nothing verified",True,1752.6763,2349.7000,163.8494,"TAC / requirement at 99.95%, %",requirement at 99.95% (illustrative; level-to-rating mapping not verified),1434.0605,915.6395,0.3897,13,False,2025
+BSCR,group,"published formula, verified factors",True,1335.0613,2835.8000,212.4097,"available / required, %","BMA target capital level, 120% of ECR",1602.0735,1233.7265,0.4351,0,False,2024
+Solvency II,group (hypothetical lens),"published formula, verified factors, simplified catastrophe",False,2791.0454,2835.8000,101.6035,"available / required, %",SCR coverage of 100%,2791.0454,44.7546,0.0158,0,False,2024
+US RBC,US legal entity (constructed),"published formula, 2022 factors, entity inputs assumed",True,193.4245,639.3992,330.5678,"TAC / ACL, %","Company Action Level, 200% of ACL",386.8490,252.5501,0.3950,1,False,2024
+BCAR,group,approximation from published criteria,True,1398.6455,2131.0578,34.3685,BCAR at 99.6,BCAR above 25 at 99.6% (strongest),1864.8607,266.1971,0.1249,2,True,2024
+S&P proxy,group,"public-data proxy, nothing verified",True,1811.7107,1798.0000,132.2549,"TAC / requirement at 99.95%, %",requirement at 99.95% (illustrative; level-to-rating mapping not verified),1359.4957,438.5043,0.2439,13,False,2024

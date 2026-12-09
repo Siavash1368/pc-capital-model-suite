@@ -32,6 +32,24 @@ actions:
     price: 180.0
     net_assets_acquired: 120.0
 
+  growth:
+    book: ins_accident_health
+    pct: 0.25                        # hypothetical growth of the accident and health book
+    reserve_build: 0.6
+  capital_issuance:
+    amount: 300.0                    # hypothetical subordinated debt issue
+    eligible_share: 1.0
+  preference_share_redemption:
+    amount: 200.0                    # disclosed: Series B preference shares (200.0) were redeemed in 2026
+
+# Threshold each framework is measured against when looking for the binding constraint.
+thresholds:
+  BSCR:          {multiple_of_required: 1.2, label: "BMA target capital level, 120% of ECR", status: verified}
+  Solvency II:   {multiple_of_required: 1.0, label: "SCR coverage of 100%", status: verified}
+  US RBC:        {multiple_of_required: 2.0, label: "Company Action Level, 200% of ACL", status: verified}
+  BCAR:          {bcar_floor: 25.0, label: "BCAR above 25 at 99.6% (strongest)", status: verified}
+  S&P proxy:     {level: 99.95, label: "requirement at 99.95% (illustrative; level-to-rating mapping not verified)", status: to_verify}
+
 cost_of_capital: 0.10
 
 projection:

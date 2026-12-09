@@ -1,0 +1,129 @@
+# Calibration of the internal economic capital model. Each entry: value + rationale.
+# "Loss" always means the one-year loss in excess of its expected value.
+
+reserve_cov:
+  proxy_line_by_book:
+    value:
+      ins_casualty: othliab
+      re_casualty: othliab
+      corporate_runoff: wkcomp
+    rationale: >
+      Books with a Schedule P proxy take that line's one-year coefficient of variation (industry
+      triangle, Merz-Wuthrich) multiplied by the back-test scaling for the line (root mean square
+      of standardised back-test errors), so the calibration reflects the error actually observed
+      and not only triangle variability.
+  assumed_cov_by_book:
+    value:
+      ins_accident_health: 0.08
+      ins_other_specialties: 0.12
+      ins_property_other: 0.10
+      ins_property_catastrophe: 0.15
+      re_other_specialties: 0.12
+      re_property_other: 0.10
+      re_property_catastrophe: 0.15
+    rationale: >
+      Short-tail and specialty lines are not in Schedule P. One-year reserve CoVs are judgement,
+      set between the motor and casualty values produced by the study.
+
+premium_loss_ratio_sd:
+  proxy_line_by_book:
+    value: {ins_casualty: othliab, re_casualty: othliab}
+    rationale: Industry-level standard deviation of the accident-year loss ratio from Schedule P.
+  assumed_sd_by_book:
+    value:
+      ins_accident_health: 0.05
+      ins_other_specialties: 0.10
+      ins_property_other: 0.08
+      ins_property_catastrophe: 0.08
+      re_other_specialties: 0.12
+      re_property_other: 0.10
+      re_property_catastrophe: 0.10
+      corporate_runoff: 0.0
+    rationale: >
+      Attritional (non-catastrophe) loss-ratio volatility for lines outside Schedule P; judgement.
+      Catastrophe losses are simulated separately from the event set, so they are excluded here
+      to avoid double counting.
+
+market:
+  spread_sd_from_bscr_shock_divisor:
+    value: 2.665
+    rationale: >
+      One-year spread volatility by rating = BMA spread-up shock (rules Table 1B, verified) divided
+      by 2.665, the ratio of the 99% TVaR to the standard deviation of a normal variable, since
+      the BSCR is calibrated to 99% TVaR. FRED carries only three years of ICE BofA spread history,
+      which is too short to calibrate a tail.
+  equity_vol:
+    value: 0.20
+    rationale: >
+      Annual volatility of fund and strategic holdings; set above the S&P 500 volatility measured
+      from the FRED series because the holdings are hedge, private equity and strategic stakes.
+  rate_sd_source:
+    value: DGS5
+    rationale: Standard deviation of one-year changes in the 5-year Treasury yield from FRED (full history).
+  rate_sd_fallback:
+    value: 0.0125
+    rationale: Used only when the FRED file is not present (for example in continuous integration).
+
+credit:
+  pd_by_bscr_rating:
+    value: {0: 0.0, 1: 0.0001, 2: 0.0002, 3: 0.0006, 4: 0.0020, 5: 0.0080, 6: 0.0350, 7: 0.20, 8: 0.05}
+    rationale: >
+      One-year default probabilities by rating class, of the order reported in public long-run
+      corporate default studies; not read from a specific table, so treated as an assumption.
+      Unrated (class 8) is set between B and CCC.
+  lgd:
+    value: 0.5
+    rationale: Loss given default on uncollateralised reinsurance recoverables; judgement.
+  asset_correlation:
+    value: 0.20
+    rationale: >
+      One-factor (Merton / Vasicek) asset correlation between reinsurers, which share catastrophe
+      and market exposure; higher than the 7.7% fitted to corporate default history in the separate
+      multi-year credit engine because reinsurer defaults cluster after large industry events.
+  names_per_rating:
+    value: {2: 4, 3: 6, 4: 5, 5: 3, 6: 3, 7: 2, 8: 3}
+    rationale: Number of equal-sized counterparties assumed in each rating class; only the top five are disclosed.
+
+operational:
+  expected_loss_pct_of_nwp:
+    value: 0.003
+    rationale: Judgement; no public operational loss data for the company.
+  cov:
+    value: 2.0
+    rationale: Heavy-tailed lognormal; judgement.
+
+dependence:
+  category_correlation:
+    value:
+      labels: [reserve, premium, catastrophe, spread, equity, rate, credit, operational]
+      matrix:
+        - [1.0,   0.25,  0.0,   0.125, 0.125, 0.125, 0.5,  0.25]
+        - [0.25,  1.0,   0.125, 0.125, 0.125, 0.125, 0.5,  0.25]
+        - [0.0,   0.125, 1.0,   0.125, 0.125, 0.125, 0.5,  0.25]
+        - [0.125, 0.125, 0.125, 1.0,   0.5,   0.25,  0.25, 0.25]
+        - [0.125, 0.125, 0.125, 0.5,   1.0,   0.25,  0.25, 0.25]
+        - [0.125, 0.125, 0.125, 0.25,  0.25,  1.0,   0.25, 0.25]
+        - [0.5,   0.5,   0.5,   0.25,  0.25,  0.25,  1.0,  0.25]
+        - [0.25,  0.25,  0.25,  0.25,  0.25,  0.25,  0.25, 1.0]
+    rationale: >
+      Benchmark taken from the BSCR matrices (premium-reserve 0.25, premium-catastrophe 0.125,
+      reserve-catastrophe 0, market-credit 0.25, market-P&C 0.125, credit-P&C 0.5, fixed income-
+      equity 0.5, interest-other market 0.25). Operational risk at 0.25 with everything is judgement.
+  within_category_book_correlation:
+    value: {same_class: 0.5, other: 0.25}
+    rationale: BSCR line-of-business matrices use 0.5 between related casualty lines and 0.25 otherwise.
+  casualty_books:
+    value: [ins_casualty, re_casualty, corporate_runoff]
+    rationale: Books treated as related casualty lines.
+  t_copula_dof:
+    value: 5
+    rationale: Sensitivity with tail dependence.
+
+simulation:
+  n_paths: {value: 200000, rationale: Above the 100,000 minimum; see the convergence test.}
+  seed: {value: 2026, rationale: Fixed for reproducibility.}
+
+returns:
+  underwriting_income_by_segment_source:
+    value: disclosed
+    rationale: Segment underwriting income is taken from the 10-K; investment income is not allocated to segments.

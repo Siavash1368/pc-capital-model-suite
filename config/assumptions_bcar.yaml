@@ -1,0 +1,182 @@
+# Judgement inputs for the AM Best BCAR approximation (pccap/frameworks/bcar.py).
+# Each entry: value + rationale. These are choices made for this model, not facts about SiriusPoint
+# and not AM Best parameters. AM Best works from the Supplemental Rating Questionnaire and its own
+# analysis; none of that is public. See docs/bcar_formula_notes.md.
+
+schedule_p_line_mapping:
+  rationale: >
+    AM Best's published baseline reserve and premium factors are by US Schedule P line. The 10-K
+    reports ten books (segment x line). Each book is mapped by judgement, in line with the BSCR
+    mapping in assumptions.yaml: occurrence casualty to OL OCC, professional lines to OL CM,
+    marine/energy/aviation to SP LIAB (special liability: ocean marine, aircraft), credit and surety
+    to F&S (insurance) or REIN C (reinsurance, non-proportional financial lines), property to PROP
+    (special property), non-proportional assumed property and liability to REIN A and REIN B,
+    accident and health to OTHER. Property catastrophe premium and reserves stay in the property
+    lines: the baseline property factors exclude catastrophe volatility, which is charged in B8.
+    Weights sum to 1 per book. A book that is not listed is an error.
+  value:
+    ins_accident_health:      {OTHER: 1.0}
+    ins_casualty:             {OL OCC: 0.70, OL CM: 0.30}
+    ins_other_specialties:    {SP LIAB: 0.70, F&S: 0.30}
+    ins_property_other:       {PROP: 1.0}
+    ins_property_catastrophe: {PROP: 1.0}
+    re_casualty:              {OL OCC: 0.60, OL CM: 0.20, REIN B: 0.20}
+    re_other_specialties:     {SP LIAB: 0.60, REIN C: 0.40}
+    re_property_other:        {PROP: 0.60, REIN A: 0.40}
+    re_property_catastrophe:  {REIN A: 1.0}
+    corporate_runoff:         {OL OCC: 0.50, REIN B: 0.50}
+
+size_category:
+  value: large
+  rationale: >
+    The size category of the baseline factors is set per line from the exposure: "large" when the
+    line's carried reserve or net written premium exceeds the published Large threshold (Appendix 3:
+    USD 15-100 million for reserves, USD 30 million for premium). This value names the category
+    used for every line; the calculator adds a note listing any line with a positive exposure below
+    its Large threshold, where the large factor understates the charge. The smaller categories are
+    in the parameter file but are not selected automatically.
+
+reserves:
+  exposure_basis:
+    value: carried_from_ebs_by_ratio
+    rationale: >
+      BCAR starts from carried reserves. The inputs hold the BSCR exposure (EBS best estimate by
+      book, already discounted), which stress and action code changes. Each book is restated to the
+      US GAAP carried basis with the ratio of disclosed GAAP net loss and LAE reserves to the
+      disclosed EBS best estimate (inp.gaap), so a change to inp.reserve_by_book carries through in
+      proportion. Where the two totals are not in inp.gaap the ratio is 1.
+  deficiency_factor:
+    value: 1.0
+    rationale: >
+      AM Best applies its own view of reserve deficiency (1.10 or more for companies of concern).
+      That view is not public; carried reserves are taken as adequate.
+  stability_factor:
+    value: 1.0
+    rationale: Published range 0.70-1.30 from the rating unit's loss development stability; not derivable from public data, so average stability is assumed.
+  growth_factor:
+    value: 1.0
+    rationale: >
+      AM Best adds a growth charge when exposure growth exceeds industry thresholds. The current
+      thresholds are not published and exposure growth is not disclosed; no charge is taken.
+      2025 net written premium grew about 18% on 2024, so a charge is possible.
+
+premiums:
+  exposure_basis:
+    value: net_written_premium_by_book
+    rationale: BCAR uses current-year net written premium as a proxy for next year's writings; negative amounts are set to zero.
+  profitability_factor:
+    value: 1.0
+    rationale: Published range 0.80-1.20 from the three-year accident-year combined ratio by line against an industry break-even ratio that is not published; break-even is assumed.
+  growth_factor:
+    value: 1.0
+    rationale: Same treatment as reserves.
+
+investments:
+  bond_rating_map:
+    value: {1: aaa, 2: aa, 3: a, 4: bbb, 5: bb, 6: "b+ to b-", 7: "ccc+ to ccc-", 8: "cc to c"}
+    rationale: >
+      The inputs bucket bonds by BSCR rating class (whole letter). Each class takes the mid-notch row
+      of AM Best's table. BSCR rating 0 (government bonds) takes the government bucket factor in the
+      parameter file. Structured securities use the same table as corporates.
+  bond_maturity_minus_duration_years:
+    value: 0.5
+    rationale: >
+      The maturity ladder is not disclosed. All bonds are placed at one term to maturity = disclosed
+      portfolio duration + 0.5 years (AM Best's interest rate example pairs a 4-year maturity with a
+      3.5 duration), interpolating linearly between the 1..10 year columns.
+  equity_class_treatment:
+    value: {other_equities: other_investments, strategic_holdings_unlisted: other_investments}
+    rationale: >
+      Hedge funds, private equity funds, strategic investments and other long-term investments are
+      charged as "other investments" (common stock baseline x 1.10). Classes not listed are charged
+      as other investments unless the name contains "listed" without "unlisted" (common stock
+      baseline). Mapping a class to "affiliate" applies AM Best's 100% baseline; strategic
+      investments could be viewed that way and that is a sensitivity, not the base case.
+  liquid_assets:
+    value: bonds_plus_cash
+    rationale: Denominator of the interest rate exposure percentage; debt securities plus cash and short-term investments.
+
+credit:
+  reinsurer_icr_map:
+    value: {1: aaa, 2: aa, 3: a, 4: bbb, 5: bb, 6: b, 7: "ccc+ and lower", 8: not rated}
+    rationale: >
+      The inputs bucket recoverables net of collateral by BSCR rating, built from S&P ratings. Each
+      class takes the mid-notch AM Best ICR row. The inputs place recoverables from reinsurers
+      without a rating in class 4 (assumptions.yaml), so they are charged here as "bbb". AM Best's
+      baseline for a reinsurer it does not rate is 49% unless other information supports less; that
+      treatment is a sensitivity (move the amount to class 8).
+  collection_year:
+    value: liability_duration
+    rationale: >
+      AM Best spreads recoverables over future years with line payout patterns that are not
+      published. All recoverables are placed at the liability duration (clipped to 1..10 years),
+      interpolating linearly between the year columns.
+  reinsurance_dependence_charge:
+    value: 0.0
+    rationale: >
+      Not modelled. Ceded written premium is not in the model inputs, so the total ceded leverage
+      test cannot be run. Gross recoverables alone are below one times reported capital, against a
+      first published threshold of five times; the industry benchmark test is not published.
+  stress_recoverable_bscr_rating:
+    value: 3
+    rationale: Rating class given to the recoverables added by the catastrophe stress test (most rated cessions are A or better).
+
+business_risk:
+  off_balance_sheet_exposure:
+    value: 0.0
+    rationale: Off-balance-sheet items subject to the 1% charge (guarantees, contingent liabilities, leases, unfunded pensions) are not in the model inputs; B7 is zero, which understates required capital slightly.
+
+catastrophe:
+  pml_source:
+    value: synthetic_event_set_occurrence
+    rationale: >
+      AM Best takes the all-perils combined per-occurrence net PML at 1-in-20, 100, 200 and 250 from
+      the company. The 10-K discloses 1-in-100 and 1-in-250 for the four largest zones separately.
+      The model's synthetic event set (calibrated to those points) gives the combined occurrence
+      curve at all four return periods, grossed up by the other-zones load in assumptions.yaml. The
+      1-in-20 and 1-in-200 points are model output, not disclosures.
+  stress_reserve_line:
+    value: PROP
+    rationale: Schedule P line that receives the reserves added by the catastrophe stress test.
+
+available_capital:
+  starting_point:
+    value: total_shareholders_equity
+    rationale: >
+      Reported capital is consolidated US GAAP total shareholders' equity (inp.gaap), including the
+      USD 200 million Series B preference shares, which are about 7% of available capital and inside
+      AM Best's 20% limit on hybrid equity credit. The credit AM Best gives them is not public; full
+      credit is assumed.
+  debt_equity_credit:
+    value: 0.0
+    rationale: >
+      No equity credit is taken for debt. Senior notes receive none under the criteria; the
+      subordinated notes could receive some, which would raise available capital.
+  intangible_assets:
+    value: deduct_in_full
+    rationale: Read from the balance sheet in reference_company.yaml for the year (or inp.gaap["intangible_assets"] when set); the criteria exclude goodwill and intangibles.
+  unearned_premium_equity:
+    value: 0.0
+    rationale: US GAAP equity already carries deferred acquisition costs as an asset. AM Best's risk charge against unearned premium equity is not published and is not deducted.
+  fixed_income_equity:
+    value: 0.0
+    rationale: Debt securities are at fair value in US GAAP equity.
+  loss_reserve_equity:
+    value: after_tax_discount_at_published_rate
+    rationale: >
+      (carried reserves - carried x deficiency factor x discount factor) x (1 - tax rate), by line,
+      with the stand-in discount factors in the parameter file and inp.tax_rate. This is the largest
+      adjustment and rests on approximated discount factors. Gains on loss portfolio transfers,
+      which AM Best removes before giving this credit, are not adjusted for.
+  deferred_tax_asset:
+    value: not_deducted
+    rationale: The documents read do not state a treatment; the net deferred tax asset stays in available capital.
+  response_to_available_capital_changes:
+    value: add_delta
+    rationale: >
+      Stress and action code changes inp.available_capital (the BSCR measure). The difference between
+      inp.available_capital and the disclosed BSCR available capital for inp.year is added, dollar for
+      dollar, to BCAR available capital. When inp.year is not in reference_company.yaml (or inp.gaap
+      has no total shareholders' equity), reported capital is inp.available_capital itself, so a
+      change still passes through one for one, and intangibles are zero unless
+      inp.gaap["intangible_assets"] is set.

@@ -1,0 +1,83 @@
+# Assumptions of the S&P capital adequacy proxy (pccap/frameworks/sp.py).
+# Each entry: value + rationale. None of these is an S&P parameter or a company disclosure.
+
+line_group_mapping:
+  rationale: >
+    The public volatility study in this repository covers six US Schedule P lines only. Each of the
+    model's ten books is mapped by judgement to the Schedule P line(s) whose tail length looks
+    closest. There is no public calibration here for property, specialty, accident and health or
+    reinsurance business, so those books borrow a Schedule P line: short-tail books use private
+    passenger auto or commercial auto, casualty and specialty books use other liability and medical
+    malpractice. Weights sum to 1 per book. S&P's own lines of business are not used.
+  value:
+    ins_accident_health:      {ppauto: 1.0}
+    ins_casualty:             {othliab: 0.7, medmal: 0.3}
+    ins_other_specialties:    {othliab: 1.0}
+    ins_property_other:       {comauto: 1.0}
+    ins_property_catastrophe: {comauto: 1.0}
+    re_casualty:              {othliab: 0.8, medmal: 0.2}
+    re_other_specialties:     {othliab: 1.0}
+    re_property_other:        {comauto: 1.0}
+    re_property_catastrophe:  {comauto: 1.0}
+    corporate_runoff:         {othliab: 1.0}
+
+premium_risk_excluded_books:
+  rationale: >
+    Property catastrophe premium carries no premium risk charge; its risk is taken in the
+    catastrophe charge (the same split as the BSCR, where the property catastrophe factor is zero).
+  value: [ins_property_catastrophe, re_property_catastrophe]
+
+volatility_basis:
+  rationale: >
+    "industry" uses the volatility of the Schedule P industry aggregate; "company_median" uses the
+    median single company. The reference company's reserves per line group are of the same order
+    as the whole filtered Schedule P sample per line (hundreds of USD millions, nominal) and far
+    above the median single company, so the industry basis is the nearer size analogue and is the
+    default. It is a floor: the back-test in this repository shows Mack
+    intervals at industry level are too narrow, and specialty and reinsurance business is more
+    volatile than US primary lines. The company_median basis is reported as an upper-bound
+    sensitivity; it describes very small companies.
+  value: industry
+
+reserve_view:
+  rationale: >
+    "ultimate" (Mack) or "one_year" (Merz-Wuthrich). The horizon of S&P's reserve charge was not
+    confirmed, so the larger, ultimate view is used.
+  value: ultimate
+
+cross_line_correlation:
+  rationale: >
+    Correlation between different Schedule P line groups inside premium risk and inside reserve
+    risk. Not estimated; 0.5 is a judgement.
+  value: 0.5
+
+catastrophe_charge_basis:
+  rationale: >
+    Charge = annual aggregate net loss at the return period less the average annual loss (the
+    expected loss is taken as funded by premium), before tax. No offset for catastrophe premium
+    and no charge for reinsurance recoverables on the event.
+  value: aep_less_aal
+
+cash_in_bond_credit:
+  rationale: Cash and short-term investments carry the BMA cash factor at the assumed bank rating, without the counterparty diversification credit.
+  value: true
+
+tac_deduct_intangible_assets:
+  rationale: >
+    Total adjusted capital starts from disclosed US GAAP total shareholders' equity (including the
+    Series B preference shares and noncontrolling interests) and deducts disclosed intangible
+    assets in full. No other adjustment can be supported from disclosed figures.
+  value: true
+
+tac_follows_available_capital:
+  rationale: >
+    Stress tests and capital actions change `inp.available_capital` (BSCR available capital). The
+    change relative to the disclosed base is applied one-for-one to total adjusted capital.
+  value: true
+
+required_level:
+  rationale: >
+    CapitalResult.required is the requirement at the highest confidence level, so the ratio is a
+    strict one. A ratio below 1 means only that the highest level is not met; see
+    detail["highest_level_met"].
+  value: 99.99

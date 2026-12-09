@@ -1,0 +1,20 @@
+scenario_key,scenario,scenario_label,scenario_type,terms,terms_detail
+1,base,base,base,disclosed,disclosed inputs and stated assumptions; modelled result
+2,cat_1_in_250,cat_1_in_250,stress,hypothetical,illustrative stress size from config/scenarios.yaml
+3,reserve_deterioration,reserve_deterioration,stress,hypothetical,illustrative stress size from config/scenarios.yaml
+4,spreads_up,spreads_up,stress,hypothetical,illustrative stress size from config/scenarios.yaml
+5,equities_down,equities_down,stress,hypothetical,illustrative stress size from config/scenarios.yaml
+6,rates_up,rates_up,stress,hypothetical,illustrative stress size from config/scenarios.yaml
+7,rates_down,rates_down,stress,hypothetical,illustrative stress size from config/scenarios.yaml
+8,reinsurer_downgrade,reinsurer_downgrade,stress,hypothetical,illustrative stress size from config/scenarios.yaml
+9,combined,combined,stress,hypothetical,illustrative stress size from config/scenarios.yaml
+10,LPT of run-off reserves (corporate_runoff),LPT of run-off reserves (corporate_runoff),action,hypothetical,hypothetical terms
+11,20% quota share of re_casualty,20% quota share of re_casualty,action,hypothetical,hypothetical terms
+12,dividend or buyback of 200,dividend or buyback of 200,action,hypothetical,hypothetical terms
+13,25% growth of ins_accident_health,25% growth of ins_accident_health,action,hypothetical,hypothetical terms
+14,acquisition of a casualty book,acquisition of a casualty book,action,hypothetical,hypothetical terms
+15,debt or hybrid issuance of 300,debt or hybrid issuance of 300,action,hypothetical,hypothetical terms
+16,redemption of 200 of preference shares,redemption of 200 of preference shares,action,disclosed,"disclosed event, modelled effect"
+17,base,plan: base,plan,hypothetical,illustrative plan assumptions from config/scenarios.yaml
+18,upside,plan: upside,plan,hypothetical,illustrative plan assumptions from config/scenarios.yaml
+19,downside,plan: downside,plan,hypothetical,illustrative plan assumptions from config/scenarios.yaml

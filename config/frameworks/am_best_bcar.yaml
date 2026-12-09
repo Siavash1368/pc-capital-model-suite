@@ -1,0 +1,764 @@
+# AM Best BCAR (Best's Capital Adequacy Ratio) - parameters for an APPROXIMATION on public inputs.
+#
+# This file does not reproduce AM Best's BCAR model. AM Best publishes the formula, the confidence
+# levels, the assessment guide, and industry BASELINE factor tables in its criteria procedures. The
+# company-specific inputs and adjustments that turn baseline factors into a rating unit's BCAR are
+# not public: the Supplemental Rating Questionnaire data (bond maturity ladder, recoverables by
+# reinsurer and year, all-perils PML curve), AM Best's view of reserve deficiency, stability,
+# profitability, growth and underwriting-cycle factors, the size adjustment to the correlation
+# matrices, country investment class relativities, and every analyst adjustment.
+#
+# Every parameter leaf is {value, source, status[, rationale][, note]}.
+#   status: verified     -> the value was read on the cited page of an AM Best document held in
+#                           data/raw/docs (PDF page = page index + 1; printed page = PDF page - 1 in the
+#                           criteria procedures). Tables were parsed from the PDF text layer and spot-checked
+#                           against rendered pages. "verified" says what the document prints; it does not say
+#                           the value is the one AM Best applies to the reference company.
+#   status: approximated -> a stand-in chosen for this model, with a rationale. Not an AM Best parameter for
+#                           the reference company, even where the number itself is printed in an AM Best
+#                           example.
+#   status: to_verify    -> an AM Best value that could not be read in any public document; value is null
+#                           and the calculator does not use it.
+# Judgement inputs that are not parameters (line mapping, rating mapping, neutral adjustment factors,
+# the available-capital build) are in config/assumptions_bcar.yaml.
+
+meta:
+  framework: AM Best BCAR (approximation)
+  retrieved: "2026-12-09"
+  documents:
+    - title: "Understanding Global BCAR"
+      date: "2026-07-16"
+      url: "https://www3.ambest.com/ambv/ratingmethodology/OpenPDF.aspx?rc=197667"
+      local_file: data/raw/docs/ambest_understanding_global_bcar.pdf
+      pdf_pages: 34
+      role: "criteria that applies to non-US rating units; formula, components, assessment guide, bond and reinsurer credit factor tables, equity factors, interest rate shocks, catastrophe treatment"
+    - title: "Understanding BCAR for US Property/Casualty Insurers"
+      date: "2026-06-25"
+      url: "https://www3.ambest.com/ambv/ratingmethodology/OpenPDF.aspx?rc=197686"
+      local_file: data/raw/docs/ambest_understanding_bcar_us_pc.pdf
+      pdf_pages: 46
+      role: "worked sample BCAR (Exhibit B.2), baseline reserve and premium factors by Schedule P line and size (Appendices 3-5), line correlation matrices (Exhibits C.7, C.10), available capital adjustments"
+    - title: "Best's Credit Rating Methodology (BCRM)"
+      date: "2024-08-29"
+      url: "https://www3.ambest.com/ambv/ratingmethodology/OpenPDF.aspx?rc=250950"
+      local_file: data/raw/docs/ambest_bcrm.pdf
+      pdf_pages: 100
+      role: "BCAR formula and assessment guide (Exhibits B.3, B.4), role of BCAR in the balance sheet assessment"
+    - title: "Catastrophe Analysis in Best's Credit Ratings"
+      date: "2026-02-27"
+      url: "https://www3.ambest.com/ambv/ratingmethodology/OpenPDF.aspx?rc=190784"
+      local_file: data/raw/docs/ambest_catastrophe_analysis.pdf
+      pdf_pages: 11
+      role: "natural catastrophe stress test and stressed BCAR tolerance (Exhibit C.2)"
+    - title: "Available Capital and Insurance Holding Company Analysis"
+      date: "2025-09-18"
+      url: "https://www3.ambest.com/ambv/ratingmethodology/OpenPDF.aspx?rc=266915"
+      local_file: data/raw/docs/ambest_available_capital_and_holding_company.pdf
+      pdf_pages: 35
+      role: "available capital adjustments under different accounting regimes, hybrid equity credit limit"
+  rating_action_source:
+    title: "AM Best Upgrades Credit Ratings of SiriusPoint Ltd. and Its Subsidiaries (press release, 16 Apr 2026)"
+    local_file: data/raw/docs/ambest_siriuspoint_rating_action_2026-04-16_bernews.html
+    caveat: "reproduction of the press release by a news site; the Business Wire original refuses scripted downloads"
+
+# ---------------------------------------------------------------------------------------------
+formula:
+  bcar:
+    value: "(available_capital - net_required_capital) / available_capital * 100"
+    source: "AM Best, Understanding Global BCAR (16 Jul 2026), Exhibit B.1, PDF p.3; AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), Exhibit B.1, PDF p.3; AM Best, Best's Credit Rating Methodology (29 Aug 2024), Exhibit B.3, PDF p.35"
+    status: verified
+  confidence_levels:
+    value: [95, 99, 99.5, 99.6]
+    source: "AM Best, Understanding Global BCAR (16 Jul 2026), 'Value at Risk (VaR)', PDF p.8; AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), PDF p.9"
+    status: verified
+    note: "VaR levels at which net required capital and BCAR are calculated; available capital is the same at every level (Global PDF p.5)."
+  erm_tail_level:
+    value: 99.8
+    source: "AM Best, Understanding Global BCAR (16 Jul 2026), PDF p.8"
+    status: verified
+    note: "Calculated by AM Best for the ERM discussion only; not part of the assessment guide and not calculated here."
+  components:
+    value: {"B1": "fixed income securities", "B2": "equity securities", "B3": "interest rate", "B4": "credit", "B5": "reserves", "B6": "premiums", "B7": "business risk", "B8": "potential catastrophe losses"}
+    source: "AM Best, Understanding Global BCAR (16 Jul 2026), Exhibit B.2, PDF p.4; AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), Exhibit B.3, PDF p.5"
+    status: verified
+  net_required_capital:
+    value: "sqrt(B1^2 + B2^2 + B3^2 + (0.5*B4)^2 + (0.5*B4 + B5)^2 + B6^2 + B8^2) + B7"
+    source: "AM Best, Understanding Global BCAR (16 Jul 2026), Exhibit B.3, PDF p.4; AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), Exhibit B.4, PDF p.5"
+    status: verified
+  credit_share_added_to_reserves:
+    value: 0.5
+    source: "AM Best, Understanding Global BCAR (16 Jul 2026), Exhibit B.3, PDF p.4"
+    status: verified
+    note: "Half of B4 stands alone under the square root and half is added to B5 before squaring."
+  outside_square_root:
+    value: ["B7"]
+    source: "AM Best, Understanding Global BCAR (16 Jul 2026), 'Covariance', PDF p.5; AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), PDF p.6"
+    status: verified
+    note: "B7 business risk is excluded from the covariance adjustment. B8 catastrophe is inside the square root, within required capital, at every confidence level (Global PDF p.5 and p.26)."
+
+# ---------------------------------------------------------------------------------------------
+assessment:
+  guide:
+    value: [{"assessment": "Strongest", "level": 99.6, "above": 25}, {"assessment": "Very Strong", "level": 99.6, "above": 10}, {"assessment": "Strong", "level": 99.5, "above": 0}, {"assessment": "Adequate", "level": 99, "above": 0}, {"assessment": "Weak", "level": 95, "above": 0}, {"assessment": "Very Weak", "level": 95, "above": null}]
+    source: "AM Best, Understanding Global BCAR (16 Jul 2026), Exhibit B.7, PDF p.9; AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), Exhibit B.8, PDF p.9; AM Best, Best's Credit Rating Methodology (29 Aug 2024), Exhibit B.4, PDF p.36"
+    status: verified
+    note: "Read top down: the first row whose BCAR at 'level' is strictly above 'above' gives the assessment; Very Weak is BCAR <= 0 at 95. The criteria call this 'a reasonable guide'; the analyst's assessment can differ."
+  stressed_tolerance:
+    value: {"Strongest": {"level": 99.6, "above": 10}, "Very Strong": {"level": 99.5, "above": 0}, "Strong": {"level": 99, "above": 0}, "Adequate": {"level": 95, "above": 0, "otherwise": "Weak"}, "Weak": {"level": 95, "above": 0, "otherwise": "Very Weak"}}
+    source: "AM Best, Catastrophe Analysis in Best's Credit Ratings (27 Feb 2026), Exhibit C.2, PDF p.6"
+    status: verified
+    note: "Baseline: the standard assessment is kept if the stressed BCAR at 'level' is above 'above'. The exhibit names the revised assessment only for Adequate and Weak; for the higher categories the text says the revised assessment 'will generally be lower'."
+
+# ---------------------------------------------------------------------------------------------
+# B1. Baseline bond charges by rating and term to maturity; identical in the US and Global criteria.
+fixed_income:
+  bond_factors_by_rating_and_maturity:
+    value:
+      "95":
+        "aaa": [0.0, 0.0, 0.0, 0.0, 0.0001, 0.0002, 0.0003, 0.0004, 0.0005, 0.0005]
+        "aa+": [0.0, 0.0005, 0.0009, 0.0014, 0.0018, 0.0021, 0.0024, 0.0026, 0.0028, 0.003]
+        "aa": [0.0, 0.001, 0.0018, 0.0027, 0.0034, 0.0041, 0.0045, 0.0048, 0.0052, 0.0054]
+        "aa-": [0.0008, 0.0024, 0.0037, 0.0052, 0.0062, 0.0071, 0.0078, 0.0082, 0.0086, 0.0091]
+        "a+": [0.0025, 0.0053, 0.0078, 0.0101, 0.0119, 0.0133, 0.0143, 0.0148, 0.0155, 0.0162]
+        "a": [0.0033, 0.0067, 0.0099, 0.0125, 0.0147, 0.0163, 0.0174, 0.0181, 0.0189, 0.0196]
+        "a-": [0.0042, 0.0086, 0.0124, 0.0156, 0.0182, 0.0202, 0.0213, 0.0221, 0.023, 0.0238]
+        "bbb+": [0.0075, 0.0152, 0.0216, 0.027, 0.0313, 0.0346, 0.0369, 0.0383, 0.0399, 0.0413]
+        "bbb": [0.0088, 0.0175, 0.0247, 0.0309, 0.0356, 0.0393, 0.0418, 0.0433, 0.0448, 0.0465]
+        "bbb-": [0.0116, 0.0229, 0.032, 0.0395, 0.0453, 0.0497, 0.0525, 0.0541, 0.0558, 0.0578]
+        "bb+": [0.0189, 0.0365, 0.0515, 0.0643, 0.0748, 0.0835, 0.0903, 0.0949, 0.0993, 0.1034]
+        "bb": [0.0221, 0.0424, 0.0594, 0.0736, 0.0854, 0.0949, 0.1022, 0.1071, 0.1118, 0.1161]
+        "bb-": [0.0435, 0.0814, 0.1112, 0.1347, 0.1524, 0.1655, 0.1746, 0.18, 0.1846, 0.1882]
+        "b+ to b-": [0.0652, 0.1191, 0.1632, 0.199, 0.2267, 0.2485, 0.2648, 0.2766, 0.2845, 0.2892]
+        "ccc+ to ccc-": [0.2438, 0.3713, 0.4341, 0.4609, 0.4677, 0.4677, 0.4677, 0.4677, 0.4677, 0.4677]
+        "cc to c": [0.2845, 0.4332, 0.5064, 0.5377, 0.5456, 0.5456, 0.5456, 0.5456, 0.5456, 0.5456]
+        "d": [0.3251, 0.4951, 0.5787, 0.6145, 0.6236, 0.6236, 0.6236, 0.6236, 0.6236, 0.6236]
+      "99":
+        "aaa": [0.0, 0.0, 0.0004, 0.0008, 0.0011, 0.0014, 0.0016, 0.0019, 0.0021, 0.0023]
+        "aa+": [0.0005, 0.0014, 0.0024, 0.0033, 0.004, 0.0047, 0.0052, 0.0055, 0.0059, 0.0062]
+        "aa": [0.0011, 0.0027, 0.0044, 0.006, 0.0071, 0.0081, 0.0088, 0.0092, 0.0098, 0.0102]
+        "aa-": [0.002, 0.0045, 0.0069, 0.009, 0.0105, 0.0119, 0.0127, 0.0133, 0.014, 0.0145]
+        "a+": [0.0039, 0.0081, 0.0119, 0.015, 0.0175, 0.0191, 0.0205, 0.0212, 0.0221, 0.0229]
+        "a": [0.0048, 0.0099, 0.0143, 0.018, 0.0208, 0.0228, 0.0243, 0.0251, 0.026, 0.0269]
+        "a-": [0.006, 0.012, 0.0173, 0.0216, 0.0249, 0.0272, 0.0288, 0.0296, 0.0306, 0.0317]
+        "bbb+": [0.0101, 0.0202, 0.0287, 0.0356, 0.0409, 0.0451, 0.0479, 0.0493, 0.0512, 0.0529]
+        "bbb": [0.0115, 0.0229, 0.0324, 0.0401, 0.0457, 0.0504, 0.0534, 0.0549, 0.057, 0.0587]
+        "bbb-": [0.0145, 0.0285, 0.0401, 0.0491, 0.0562, 0.061, 0.0646, 0.0664, 0.0683, 0.0701]
+        "bb+": [0.0226, 0.0433, 0.0615, 0.0766, 0.0886, 0.0981, 0.1058, 0.1112, 0.1154, 0.1199]
+        "bb": [0.0259, 0.0495, 0.0699, 0.0867, 0.0998, 0.11, 0.118, 0.1236, 0.1282, 0.133]
+        "bb-": [0.0483, 0.0899, 0.1228, 0.1489, 0.1673, 0.1806, 0.1898, 0.1947, 0.1991, 0.2026]
+        "b+ to b-": [0.0707, 0.1291, 0.1765, 0.2142, 0.2428, 0.2649, 0.2809, 0.2928, 0.2993, 0.3037]
+        "ccc+ to ccc-": [0.2506, 0.3791, 0.4406, 0.466, 0.4713, 0.4713, 0.4713, 0.4713, 0.4713, 0.4713]
+        "cc to c": [0.2924, 0.4423, 0.514, 0.5436, 0.5499, 0.5499, 0.5499, 0.5499, 0.5499, 0.5499]
+        "d": [0.3341, 0.5055, 0.5874, 0.6213, 0.6284, 0.6284, 0.6284, 0.6284, 0.6284, 0.6284]
+      "99.5":
+        "aaa": [0.0, 0.0003, 0.0009, 0.0013, 0.0017, 0.0021, 0.0024, 0.0027, 0.003, 0.0033]
+        "aa+": [0.0008, 0.002, 0.0032, 0.0042, 0.0051, 0.0057, 0.0064, 0.0067, 0.0072, 0.0077]
+        "aa": [0.0016, 0.0037, 0.0057, 0.0072, 0.0085, 0.0097, 0.0106, 0.0109, 0.0115, 0.0123]
+        "aa-": [0.0026, 0.0057, 0.0084, 0.0105, 0.0122, 0.0137, 0.0148, 0.0152, 0.0159, 0.0167]
+        "a+": [0.0046, 0.0095, 0.0136, 0.0168, 0.0194, 0.0216, 0.0231, 0.0235, 0.0243, 0.0255]
+        "a": [0.0056, 0.0114, 0.0163, 0.02, 0.023, 0.0256, 0.0271, 0.0276, 0.0285, 0.0297]
+        "a-": [0.0068, 0.0137, 0.0195, 0.0238, 0.0274, 0.0301, 0.0319, 0.0325, 0.0333, 0.0347]
+        "bbb+": [0.0112, 0.0225, 0.0316, 0.0391, 0.0447, 0.0491, 0.0516, 0.0532, 0.0549, 0.057]
+        "bbb": [0.0127, 0.0253, 0.0355, 0.044, 0.05, 0.0544, 0.0573, 0.0592, 0.0608, 0.0628]
+        "bbb-": [0.0159, 0.0311, 0.0433, 0.0533, 0.0601, 0.0656, 0.0686, 0.0703, 0.072, 0.0742]
+        "bb+": [0.0241, 0.0467, 0.0653, 0.0814, 0.0931, 0.1037, 0.1111, 0.1163, 0.1212, 0.1252]
+        "bb": [0.0274, 0.053, 0.0738, 0.0911, 0.1046, 0.1156, 0.1233, 0.1288, 0.134, 0.1382]
+        "bb-": [0.0505, 0.0936, 0.1272, 0.1532, 0.1728, 0.1863, 0.1947, 0.1999, 0.2043, 0.2072]
+        "b+ to b-": [0.0734, 0.1333, 0.1813, 0.22, 0.249, 0.2708, 0.2867, 0.2977, 0.3048, 0.3082]
+        "ccc+ to ccc-": [0.2535, 0.3823, 0.4437, 0.4681, 0.4726, 0.4726, 0.4726, 0.4726, 0.4726, 0.4726]
+        "cc to c": [0.2957, 0.446, 0.5177, 0.5461, 0.5514, 0.5514, 0.5514, 0.5514, 0.5514, 0.5514]
+        "d": [0.3379, 0.5097, 0.5916, 0.6241, 0.6302, 0.6302, 0.6302, 0.6302, 0.6302, 0.6302]
+      "99.6":
+        "aaa": [0.0, 0.0005, 0.001, 0.0014, 0.0019, 0.0023, 0.0027, 0.003, 0.0032, 0.0038]
+        "aa+": [0.0009, 0.0021, 0.0035, 0.0045, 0.0054, 0.0061, 0.0068, 0.0071, 0.0077, 0.0082]
+        "aa": [0.0018, 0.004, 0.0061, 0.0077, 0.009, 0.01, 0.011, 0.0115, 0.0121, 0.0127]
+        "aa-": [0.0028, 0.0059, 0.0087, 0.0111, 0.0129, 0.014, 0.0153, 0.0158, 0.0164, 0.0172]
+        "a+": [0.0048, 0.0099, 0.0142, 0.0177, 0.0202, 0.0221, 0.0237, 0.0242, 0.025, 0.0261]
+        "a": [0.0058, 0.0118, 0.017, 0.0209, 0.0239, 0.026, 0.0278, 0.0283, 0.0293, 0.0303]
+        "a-": [0.0071, 0.0142, 0.0201, 0.0248, 0.0285, 0.0307, 0.0325, 0.0332, 0.0341, 0.0352]
+        "bbb+": [0.0117, 0.0231, 0.0326, 0.04, 0.0457, 0.05, 0.0531, 0.0542, 0.056, 0.0579]
+        "bbb": [0.0132, 0.0261, 0.0364, 0.0448, 0.051, 0.0558, 0.0591, 0.0602, 0.0619, 0.0639]
+        "bbb-": [0.0162, 0.0319, 0.0442, 0.054, 0.0613, 0.0667, 0.0702, 0.0717, 0.0733, 0.0754]
+        "bb+": [0.0247, 0.0476, 0.0667, 0.0826, 0.0951, 0.1053, 0.1123, 0.1178, 0.1224, 0.1267]
+        "bb": [0.0282, 0.054, 0.0752, 0.0928, 0.1065, 0.1173, 0.125, 0.1302, 0.1351, 0.1396]
+        "bb-": [0.051, 0.0948, 0.1289, 0.155, 0.1751, 0.1882, 0.1966, 0.2016, 0.2056, 0.2089]
+        "b+ to b-": [0.0743, 0.1344, 0.1829, 0.2213, 0.2509, 0.2725, 0.2879, 0.2993, 0.3061, 0.3095]
+        "ccc+ to ccc-": [0.2546, 0.3831, 0.4442, 0.4684, 0.473, 0.473, 0.473, 0.473, 0.473, 0.473]
+        "cc to c": [0.297, 0.4469, 0.5182, 0.5464, 0.5518, 0.5518, 0.5518, 0.5518, 0.5518, 0.5518]
+        "d": [0.3394, 0.5108, 0.5923, 0.6245, 0.6306, 0.6306, 0.6306, 0.6306, 0.6306, 0.6306]
+    source: "AM Best, Understanding Global BCAR (16 Jul 2026), Appendix 1, PDF p.30-31 (identical table in AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), Appendix 1, PDF p.39-40)"
+    status: verified
+    note: "Level -> rating -> charge for maturities 1..10 years. Simulated defaults over at most ten years, discounted at 4%, net of 55% to 20% recovery (Global PDF p.10)."
+  aaa_sovereign_factor:
+    value: 0.0
+    source: "AM Best, Understanding Global BCAR (16 Jul 2026), 'Government Bonds', PDF p.11"
+    status: verified
+    note: "No charge for AAA sovereign bonds; lower-rated sovereigns are charged by rating."
+  government_bucket_factor:
+    value: {"95": 0.001, "99": 0.003, "99.5": 0.004, "99.6": 0.004}
+    source: "AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), Exhibit C.3 (sample rating unit, row 'U.S. Gov't.'), PDF p.16"
+    status: approximated
+    rationale: "The inputs hold US and non-US government bonds in one bucket without ratings. The sample rating unit's US government factor is applied to the whole bucket in place of a rating-by-rating charge; it is an example value, not a published baseline."
+  cash_factor:
+    value: 0.003
+    source: "AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), 'Cash and Short-Term Investments', PDF p.12"
+    status: verified
+    note: "The Global criteria (PDF p.12) describe a baseline cash charge without printing the number; the US value is used."
+  short_term_investment_factor:
+    value: 0.01
+    source: "AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), 'Cash and Short-Term Investments', PDF p.12"
+    status: verified
+    note: "Not applied: the inputs carry cash and short-term investments as one amount, charged at the cash factor."
+  spread_of_risk_factor:
+    value: 1.0
+    source: "AM Best, Understanding Global BCAR (16 Jul 2026), 'Spread of Risk Factor Adjustment', PDF p.14"
+    status: verified
+    note: "'Generally, no additional required capital' above USD 500 million of invested assets; up to +50% below USD 10 million. The grading in between is not published."
+  country_investment_class_relativities:
+    value: null
+    source: "AM Best, Understanding Global BCAR (16 Jul 2026), PDF p.10 (classes CIC I-V described, relativities not printed)"
+    status: to_verify
+
+# ---------------------------------------------------------------------------------------------
+# B2.
+equity:
+  common_stock_baseline:
+    value: {"95": 0.25, "99": 0.39, "99.5": 0.45, "99.6": 0.46}
+    source: "AM Best, Understanding Global BCAR (16 Jul 2026), Exhibit C.1 (MSCI Global Equity Index basis), PDF p.11"
+    status: verified
+  common_stock_baseline_us:
+    value: {"95": 0.25, "99": 0.38, "99.5": 0.43, "99.6": 0.44}
+    source: "AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), Exhibit C.2 (S&P 500, Beta 1.00), PDF p.12"
+    status: verified
+    note: "Shown for comparison; not used."
+  other_investments_multiplier:
+    value: 1.1
+    source: "AM Best, Understanding Global BCAR (16 Jul 2026), 'Other Investments', PDF p.12; AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), PDF p.14"
+    status: verified
+    note: "Baseline for other invested assets (hedge funds etc.) is the common stock baseline adjusted 10% higher."
+  affiliate_baseline_charge:
+    value: 1.0
+    source: "AM Best, Understanding Global BCAR (16 Jul 2026), 'Investment in Affiliates', PDF p.12-13"
+    status: verified
+    note: "100% baseline for unconsolidated insurance affiliates and for non-insurance affiliates. Applied only to classes mapped to 'affiliate' in assumptions_bcar.yaml (none by default)."
+
+# ---------------------------------------------------------------------------------------------
+# B3 = fixed income market value x duration x rate rise x exposure percentage (Exhibit C.4, US PDF p.18).
+interest_rate:
+  rate_rise:
+    value: {"95": 0.017, "99": 0.024, "99.5": 0.027, "99.6": 0.028}
+    source: "AM Best, Understanding Global BCAR (16 Jul 2026), 'B3 Interest Rate Risk', PDF p.15; AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), PDF p.17"
+    status: verified
+  minimum_exposure_percentage:
+    value: 0.1
+    source: "AM Best, Understanding Global BCAR (16 Jul 2026), PDF p.15; AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), Exhibit C.4, PDF p.18"
+    status: verified
+    note: "Exposure percentage = pre-tax gross 1-in-100 per-occurrence all-perils PML / liquid assets, minimum 10%."
+  exposure_return_period_years:
+    value: 100
+    source: "AM Best, Understanding Global BCAR (16 Jul 2026), PDF p.15"
+    status: verified
+
+# ---------------------------------------------------------------------------------------------
+# B4.
+credit:
+  reinsurance_factors_by_icr_and_year:
+    value:
+      "95":
+        "aaa": [0.003, 0.004, 0.005, 0.006, 0.006, 0.007, 0.008, 0.009, 0.01, 0.01]
+        "aa+": [0.005, 0.006, 0.007, 0.008, 0.008, 0.01, 0.011, 0.012, 0.013, 0.014]
+        "aa": [0.007, 0.008, 0.009, 0.01, 0.011, 0.012, 0.014, 0.015, 0.016, 0.017]
+        "aa-": [0.01, 0.011, 0.013, 0.014, 0.015, 0.016, 0.017, 0.019, 0.02, 0.021]
+        "a+": [0.012, 0.015, 0.017, 0.019, 0.021, 0.023, 0.024, 0.025, 0.027, 0.028]
+        "a": [0.015, 0.018, 0.02, 0.023, 0.025, 0.027, 0.029, 0.031, 0.033, 0.034]
+        "a-": [0.02, 0.024, 0.027, 0.031, 0.034, 0.037, 0.04, 0.043, 0.046, 0.048]
+        "bbb+": [0.025, 0.032, 0.039, 0.045, 0.05, 0.056, 0.062, 0.067, 0.072, 0.076]
+        "bbb": [0.029, 0.04, 0.05, 0.059, 0.067, 0.076, 0.084, 0.091, 0.097, 0.103]
+        "bbb-": [0.039, 0.054, 0.068, 0.081, 0.092, 0.102, 0.11, 0.118, 0.125, 0.131]
+        "bb+": [0.059, 0.075, 0.091, 0.105, 0.117, 0.129, 0.14, 0.149, 0.158, 0.165]
+        "bb": [0.088, 0.106, 0.122, 0.137, 0.151, 0.163, 0.174, 0.183, 0.192, 0.2]
+        "bb-": [0.118, 0.137, 0.154, 0.17, 0.184, 0.193, 0.202, 0.209, 0.215, 0.221]
+        "b+": [0.147, 0.163, 0.177, 0.19, 0.201, 0.21, 0.217, 0.224, 0.229, 0.234]
+        "b": [0.177, 0.189, 0.2, 0.209, 0.218, 0.226, 0.233, 0.239, 0.244, 0.248]
+        "b-": [0.196, 0.207, 0.218, 0.227, 0.235, 0.242, 0.248, 0.253, 0.258, 0.262]
+        "ccc+ and lower": [0.49, 0.49, 0.49, 0.49, 0.49, 0.49, 0.49, 0.49, 0.49, 0.49]
+        "not rated": [0.49, 0.49, 0.49, 0.49, 0.49, 0.49, 0.49, 0.49, 0.49, 0.49]
+      "99":
+        "aaa": [0.012, 0.014, 0.015, 0.016, 0.017, 0.018, 0.019, 0.019, 0.02, 0.021]
+        "aa+": [0.015, 0.017, 0.018, 0.02, 0.021, 0.023, 0.024, 0.025, 0.027, 0.028]
+        "aa": [0.017, 0.019, 0.022, 0.023, 0.025, 0.027, 0.029, 0.031, 0.033, 0.034]
+        "aa-": [0.02, 0.022, 0.025, 0.027, 0.029, 0.032, 0.035, 0.037, 0.039, 0.041]
+        "a+": [0.022, 0.025, 0.028, 0.031, 0.034, 0.037, 0.04, 0.043, 0.046, 0.048]
+        "a": [0.025, 0.03, 0.034, 0.038, 0.042, 0.045, 0.048, 0.051, 0.053, 0.055]
+        "a-": [0.029, 0.035, 0.041, 0.046, 0.05, 0.055, 0.059, 0.063, 0.066, 0.069]
+        "bbb+": [0.039, 0.047, 0.054, 0.061, 0.067, 0.074, 0.081, 0.086, 0.092, 0.097]
+        "bbb": [0.049, 0.059, 0.068, 0.076, 0.084, 0.094, 0.102, 0.11, 0.118, 0.124]
+        "bbb-": [0.059, 0.073, 0.086, 0.098, 0.109, 0.119, 0.129, 0.137, 0.145, 0.152]
+        "bb+": [0.088, 0.104, 0.118, 0.131, 0.143, 0.153, 0.163, 0.171, 0.179, 0.186]
+        "bb": [0.118, 0.134, 0.15, 0.163, 0.176, 0.187, 0.197, 0.206, 0.214, 0.221]
+        "bb-": [0.147, 0.165, 0.181, 0.196, 0.21, 0.218, 0.225, 0.231, 0.236, 0.241]
+        "b+": [0.177, 0.191, 0.204, 0.216, 0.226, 0.234, 0.24, 0.246, 0.251, 0.255]
+        "b": [0.206, 0.217, 0.227, 0.235, 0.243, 0.25, 0.256, 0.261, 0.265, 0.269]
+        "b-": [0.226, 0.236, 0.245, 0.253, 0.26, 0.266, 0.271, 0.276, 0.279, 0.283]
+        "ccc+ and lower": [0.49, 0.49, 0.49, 0.49, 0.49, 0.49, 0.49, 0.49, 0.49, 0.49]
+        "not rated": [0.49, 0.49, 0.49, 0.49, 0.49, 0.49, 0.49, 0.49, 0.49, 0.49]
+      "99.5":
+        "aaa": [0.017, 0.019, 0.02, 0.022, 0.023, 0.024, 0.025, 0.026, 0.027, 0.028]
+        "aa+": [0.02, 0.022, 0.024, 0.026, 0.027, 0.029, 0.031, 0.032, 0.033, 0.034]
+        "aa": [0.022, 0.025, 0.027, 0.03, 0.031, 0.034, 0.036, 0.038, 0.04, 0.041]
+        "aa-": [0.025, 0.028, 0.032, 0.035, 0.038, 0.04, 0.043, 0.045, 0.047, 0.048]
+        "a+": [0.029, 0.034, 0.039, 0.043, 0.046, 0.049, 0.052, 0.054, 0.057, 0.059]
+        "a": [0.034, 0.04, 0.045, 0.05, 0.055, 0.058, 0.061, 0.064, 0.067, 0.069]
+        "a-": [0.039, 0.047, 0.054, 0.061, 0.067, 0.071, 0.074, 0.078, 0.08, 0.083]
+        "bbb+": [0.049, 0.059, 0.068, 0.076, 0.084, 0.09, 0.096, 0.101, 0.106, 0.11]
+        "bbb": [0.059, 0.071, 0.082, 0.092, 0.101, 0.11, 0.118, 0.125, 0.132, 0.138]
+        "bbb-": [0.078, 0.092, 0.104, 0.116, 0.126, 0.135, 0.144, 0.152, 0.159, 0.165]
+        "bb+": [0.108, 0.123, 0.136, 0.148, 0.159, 0.169, 0.178, 0.186, 0.194, 0.2]
+        "bb": [0.137, 0.153, 0.168, 0.181, 0.193, 0.203, 0.212, 0.221, 0.228, 0.234]
+        "bb-": [0.167, 0.184, 0.2, 0.214, 0.226, 0.234, 0.24, 0.246, 0.251, 0.255]
+        "b+": [0.196, 0.21, 0.222, 0.233, 0.243, 0.25, 0.256, 0.261, 0.265, 0.269]
+        "b": [0.226, 0.236, 0.245, 0.253, 0.26, 0.266, 0.271, 0.276, 0.279, 0.283]
+        "b-": [0.245, 0.255, 0.263, 0.27, 0.277, 0.282, 0.287, 0.291, 0.294, 0.296]
+        "ccc+ and lower": [0.49, 0.49, 0.49, 0.49, 0.49, 0.49, 0.49, 0.49, 0.49, 0.49]
+        "not rated": [0.49, 0.49, 0.49, 0.49, 0.49, 0.49, 0.49, 0.49, 0.49, 0.49]
+      "99.6":
+        "aaa": [0.018, 0.02, 0.022, 0.023, 0.025, 0.026, 0.027, 0.028, 0.029, 0.029]
+        "aa+": [0.021, 0.023, 0.025, 0.027, 0.029, 0.031, 0.032, 0.034, 0.035, 0.036]
+        "aa": [0.024, 0.027, 0.029, 0.031, 0.033, 0.036, 0.038, 0.04, 0.042, 0.043]
+        "aa-": [0.027, 0.031, 0.034, 0.037, 0.04, 0.042, 0.045, 0.047, 0.048, 0.05]
+        "a+": [0.032, 0.037, 0.041, 0.045, 0.048, 0.051, 0.054, 0.057, 0.059, 0.061]
+        "a": [0.037, 0.043, 0.048, 0.053, 0.058, 0.061, 0.065, 0.067, 0.07, 0.072]
+        "a-": [0.043, 0.051, 0.058, 0.065, 0.071, 0.075, 0.078, 0.081, 0.084, 0.086]
+        "bbb+": [0.053, 0.063, 0.072, 0.08, 0.088, 0.094, 0.1, 0.105, 0.11, 0.114]
+        "bbb": [0.064, 0.075, 0.086, 0.096, 0.105, 0.114, 0.122, 0.129, 0.135, 0.141]
+        "bbb-": [0.083, 0.097, 0.109, 0.12, 0.13, 0.139, 0.148, 0.156, 0.163, 0.169]
+        "bb+": [0.113, 0.127, 0.141, 0.153, 0.163, 0.173, 0.182, 0.19, 0.197, 0.203]
+        "bb": [0.142, 0.158, 0.172, 0.185, 0.197, 0.207, 0.216, 0.224, 0.231, 0.238]
+        "bb-": [0.172, 0.189, 0.204, 0.218, 0.231, 0.238, 0.244, 0.25, 0.254, 0.258]
+        "b+": [0.201, 0.215, 0.227, 0.238, 0.247, 0.254, 0.26, 0.265, 0.269, 0.272]
+        "b": [0.23, 0.24, 0.249, 0.257, 0.264, 0.27, 0.275, 0.279, 0.283, 0.286]
+        "b-": [0.25, 0.259, 0.267, 0.275, 0.281, 0.286, 0.291, 0.294, 0.297, 0.3]
+        "ccc+ and lower": [0.49, 0.49, 0.49, 0.49, 0.49, 0.49, 0.49, 0.49, 0.49, 0.49]
+        "not rated": [0.49, 0.49, 0.49, 0.49, 0.49, 0.49, 0.49, 0.49, 0.49, 0.49]
+    source: "AM Best, Understanding Global BCAR (16 Jul 2026), Appendix 2, PDF p.32-33"
+    status: verified
+    note: "Level -> reinsurer ICR -> charge for recoverables collected in future years 1..10. 50% recovery, 4% discount, portfolio of 20 equal reinsurers (Global PDF p.16-17). 'not rated' = not rated by AM Best."
+  receivables_factor:
+    value: 0.05
+    source: "AM Best, Understanding Global BCAR (16 Jul 2026), 'Agents' Balances and Other Receivables', PDF p.18; AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), PDF p.20-21"
+    status: verified
+    note: "5% on agents' balances and other receivables; 10% on accrued retrospective balances (not modelled)."
+  collateral_credit_cap:
+    value: 0.9
+    source: "AM Best, Understanding Global BCAR (16 Jul 2026), 'Other Forms of Collateral', PDF p.17"
+    status: verified
+    note: "Trusts and LOCs offset at most 90% of the factor (funds held: 100%). Not applied: the inputs are recoverables net of all collateral."
+  ceded_leverage_dependence_charges:
+    value: {"5": 0.15, "7": 0.2, "10": 0.25}
+    source: "AM Best, Understanding Global BCAR (16 Jul 2026), 'Reinsurance Dependence', PDF p.17-18"
+    status: verified
+    note: "Charge on unaffiliated recoverables when (recoverables + ceded written premium) / reported capital exceeds 5x, 7x, 10x. Not applied (see assumptions_bcar.yaml)."
+  industry_recoverables_to_capital_benchmark:
+    value: null
+    source: "AM Best, Understanding Global BCAR (16 Jul 2026), PDF p.17 ('displayed in the BCAR model')"
+    status: to_verify
+
+# ---------------------------------------------------------------------------------------------
+# B5. Baseline factors are US industry factors by Schedule P line and size; the Global criteria describe the
+# same method but print no non-life factor table.
+reserve:
+  baseline_factors_by_size_and_line:
+    value:
+      very_small:
+        "HO": {"95": 0.32, "99": 0.492, "99.5": 0.56, "99.6": 0.581}
+        "PAL": {"95": 0.202, "99": 0.302, "99.5": 0.341, "99.6": 0.352}
+        "CAL": {"95": 0.242, "99": 0.365, "99.5": 0.413, "99.6": 0.429}
+        "WC": {"95": 0.292, "99": 0.444, "99.5": 0.504, "99.6": 0.522}
+        "CMP": {"95": 0.342, "99": 0.526, "99.5": 0.599, "99.6": 0.624}
+        "MPL OCC": {"95": 0.383, "99": 0.595, "99.5": 0.681, "99.6": 0.709}
+        "MPL CM": {"95": 0.348, "99": 0.539, "99.5": 0.617, "99.6": 0.641}
+        "SP LIAB": {"95": 0.24, "99": 0.362, "99.5": 0.41, "99.6": 0.426}
+        "OL OCC": {"95": 0.379, "99": 0.587, "99.5": 0.671, "99.6": 0.699}
+        "OL CM": {"95": 0.364, "99": 0.563, "99.5": 0.642, "99.6": 0.669}
+        "PROD OCC": {"95": 0.46, "99": 0.717, "99.5": 0.819, "99.6": 0.852}
+        "PROD CM": {"95": 0.359, "99": 0.557, "99.5": 0.637, "99.6": 0.661}
+        "PROP": {"95": 0.322, "99": 0.495, "99.5": 0.565, "99.6": 0.586}
+        "PHYS": {"95": 0.226, "99": 0.339, "99.5": 0.383, "99.6": 0.396}
+        "F&S": {"95": 0.312, "99": 0.479, "99.5": 0.546, "99.6": 0.566}
+        "OTHER": {"95": 0.283, "99": 0.43, "99.5": 0.488, "99.6": 0.507}
+        "INTL": {"95": 0.342, "99": 0.525, "99.5": 0.599, "99.6": 0.623}
+        "REIN A": {"95": 0.344, "99": 0.531, "99.5": 0.607, "99.6": 0.63}
+        "REIN B": {"95": 0.423, "99": 0.66, "99.5": 0.755, "99.6": 0.786}
+        "REIN C": {"95": 0.332, "99": 0.512, "99.5": 0.585, "99.6": 0.606}
+        "WTY": {"95": 0.226, "99": 0.339, "99.5": 0.383, "99.6": 0.397}
+      small:
+        "HO": {"95": 0.281, "99": 0.427, "99.5": 0.485, "99.6": 0.502}
+        "PAL": {"95": 0.184, "99": 0.274, "99.5": 0.309, "99.6": 0.319}
+        "CAL": {"95": 0.215, "99": 0.321, "99.5": 0.363, "99.6": 0.377}
+        "WC": {"95": 0.244, "99": 0.366, "99.5": 0.414, "99.6": 0.429}
+        "CMP": {"95": 0.288, "99": 0.439, "99.5": 0.498, "99.6": 0.517}
+        "MPL OCC": {"95": 0.329, "99": 0.506, "99.5": 0.578, "99.6": 0.601}
+        "MPL CM": {"95": 0.294, "99": 0.45, "99.5": 0.513, "99.6": 0.532}
+        "SP LIAB": {"95": 0.225, "99": 0.338, "99.5": 0.382, "99.6": 0.397}
+        "OL OCC": {"95": 0.31, "99": 0.474, "99.5": 0.539, "99.6": 0.56}
+        "OL CM": {"95": 0.321, "99": 0.492, "99.5": 0.559, "99.6": 0.582}
+        "PROD OCC": {"95": 0.414, "99": 0.639, "99.5": 0.728, "99.6": 0.757}
+        "PROD CM": {"95": 0.327, "99": 0.503, "99.5": 0.573, "99.6": 0.594}
+        "PROP": {"95": 0.28, "99": 0.425, "99.5": 0.484, "99.6": 0.502}
+        "PHYS": {"95": 0.205, "99": 0.306, "99.5": 0.345, "99.6": 0.357}
+        "F&S": {"95": 0.27, "99": 0.41, "99.5": 0.466, "99.6": 0.483}
+        "OTHER": {"95": 0.242, "99": 0.364, "99.5": 0.412, "99.6": 0.427}
+        "INTL": {"95": 0.288, "99": 0.438, "99.5": 0.497, "99.6": 0.517}
+        "REIN A": {"95": 0.299, "99": 0.457, "99.5": 0.521, "99.6": 0.541}
+        "REIN B": {"95": 0.381, "99": 0.589, "99.5": 0.672, "99.6": 0.698}
+        "REIN C": {"95": 0.303, "99": 0.464, "99.5": 0.529, "99.6": 0.547}
+        "WTY": {"95": 0.205, "99": 0.306, "99.5": 0.345, "99.6": 0.358}
+      medium:
+        "HO": {"95": 0.242, "99": 0.364, "99.5": 0.412, "99.6": 0.426}
+        "PAL": {"95": 0.169, "99": 0.25, "99.5": 0.281, "99.6": 0.291}
+        "CAL": {"95": 0.194, "99": 0.289, "99.5": 0.326, "99.6": 0.338}
+        "WC": {"95": 0.223, "99": 0.334, "99.5": 0.377, "99.6": 0.39}
+        "CMP": {"95": 0.239, "99": 0.36, "99.5": 0.406, "99.6": 0.422}
+        "MPL OCC": {"95": 0.299, "99": 0.456, "99.5": 0.52, "99.6": 0.54}
+        "MPL CM": {"95": 0.251, "99": 0.381, "99.5": 0.432, "99.6": 0.448}
+        "SP LIAB": {"95": 0.2, "99": 0.299, "99.5": 0.338, "99.6": 0.35}
+        "OL OCC": {"95": 0.283, "99": 0.43, "99.5": 0.487, "99.6": 0.507}
+        "OL CM": {"95": 0.288, "99": 0.438, "99.5": 0.497, "99.6": 0.516}
+        "PROD OCC": {"95": 0.365, "99": 0.558, "99.5": 0.634, "99.6": 0.658}
+        "PROD CM": {"95": 0.289, "99": 0.441, "99.5": 0.501, "99.6": 0.519}
+        "PROP": {"95": 0.243, "99": 0.366, "99.5": 0.415, "99.6": 0.43}
+        "PHYS": {"95": 0.188, "99": 0.279, "99.5": 0.314, "99.6": 0.325}
+        "F&S": {"95": 0.252, "99": 0.381, "99.5": 0.433, "99.6": 0.448}
+        "OTHER": {"95": 0.206, "99": 0.307, "99.5": 0.346, "99.6": 0.359}
+        "INTL": {"95": 0.239, "99": 0.359, "99.5": 0.406, "99.6": 0.422}
+        "REIN A": {"95": 0.256, "99": 0.387, "99.5": 0.44, "99.6": 0.456}
+        "REIN B": {"95": 0.332, "99": 0.508, "99.5": 0.577, "99.6": 0.599}
+        "REIN C": {"95": 0.274, "99": 0.417, "99.5": 0.474, "99.6": 0.491}
+        "WTY": {"95": 0.188, "99": 0.279, "99.5": 0.314, "99.6": 0.326}
+      large:
+        "HO": {"95": 0.205, "99": 0.306, "99.5": 0.346, "99.6": 0.357}
+        "PAL": {"95": 0.151, "99": 0.223, "99.5": 0.25, "99.6": 0.259}
+        "CAL": {"95": 0.178, "99": 0.264, "99.5": 0.297, "99.6": 0.308}
+        "WC": {"95": 0.207, "99": 0.308, "99.5": 0.347, "99.6": 0.359}
+        "CMP": {"95": 0.209, "99": 0.312, "99.5": 0.352, "99.6": 0.365}
+        "MPL OCC": {"95": 0.267, "99": 0.406, "99.5": 0.461, "99.6": 0.478}
+        "MPL CM": {"95": 0.211, "99": 0.318, "99.5": 0.36, "99.6": 0.373}
+        "SP LIAB": {"95": 0.186, "99": 0.277, "99.5": 0.312, "99.6": 0.323}
+        "OL OCC": {"95": 0.279, "99": 0.422, "99.5": 0.478, "99.6": 0.497}
+        "OL CM": {"95": 0.262, "99": 0.396, "99.5": 0.448, "99.6": 0.465}
+        "PROD OCC": {"95": 0.325, "99": 0.493, "99.5": 0.559, "99.6": 0.58}
+        "PROD CM": {"95": 0.252, "99": 0.381, "99.5": 0.432, "99.6": 0.448}
+        "PROP": {"95": 0.207, "99": 0.308, "99.5": 0.348, "99.6": 0.361}
+        "PHYS": {"95": 0.17, "99": 0.252, "99.5": 0.283, "99.6": 0.292}
+        "F&S": {"95": 0.234, "99": 0.353, "99.5": 0.399, "99.6": 0.413}
+        "OTHER": {"95": 0.188, "99": 0.28, "99.5": 0.315, "99.6": 0.326}
+        "INTL": {"95": 0.209, "99": 0.312, "99.5": 0.352, "99.6": 0.365}
+        "REIN A": {"95": 0.218, "99": 0.326, "99.5": 0.369, "99.6": 0.382}
+        "REIN B": {"95": 0.298, "99": 0.452, "99.5": 0.512, "99.6": 0.531}
+        "REIN C": {"95": 0.246, "99": 0.372, "99.5": 0.422, "99.6": 0.436}
+        "WTY": {"95": 0.17, "99": 0.252, "99.5": 0.283, "99.6": 0.293}
+    source: "AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), Appendix 4, PDF p.44"
+    status: verified
+    note: "Typical factors for a rating unit with average stability. Size -> Schedule P line -> level -> factor. Lines: HO homeowners/farmowners, PAL private passenger auto liability, CAL commercial auto liability, WC workers compensation, CMP commercial multiperil, MPL medical professional liability, SP LIAB special liability, OL other liability, PROD products liability, PROP special property, PHYS auto physical damage, F&S fidelity and surety, OTHER other (incl. credit, A&H), INTL international, REIN A/B/C non-proportional assumed property/liability/financial, WTY warranty."
+  large_size_threshold_usd_m:
+    value: {"HO": 15.0, "PAL": 50.0, "CAL": 20.0, "WC": 75.0, "CMP": 20.0, "MPL OCC": 30.0, "MPL CM": 50.0, "SP LIAB": 60.0, "OL OCC": 40.0, "OL CM": 30.0, "PROD OCC": 20.0, "PROD CM": 20.0, "PROP": 17.0, "PHYS": 17.0, "F&S": 17.0, "OTHER": 17.0, "INTL": 20.0, "REIN A": 25.0, "REIN B": 100.0, "REIN C": 15.0, "WTY": 17.0}
+    source: "AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), Appendix 3, PDF p.43"
+    status: verified
+    note: "A line is 'Large' above this amount (USD millions)."
+  line_correlation:
+    value:
+      labels: ["HO", "PAL", "CAL", "WC", "CMP", "MPL OCC", "MPL CM", "SP LIAB", "OL OCC", "OL CM", "PROD OCC", "PROD CM", "PROP", "PHYS", "F&S", "OTHER", "INTL", "REIN A", "REIN B", "REIN C", "WTY"]
+      matrix:
+        - [1.0, 0.61, 0.47, 0.23, 0.6, 0.28, 0.28, 0.62, 0.22, 0.24, 0.27, 0.25, 0.63, 0.47, 0.0, 0.23, 0.0, 0.63, 0.23, 0.24, 0.0]
+        - [0.61, 1.0, 0.82, 0.72, 0.85, 0.79, 0.78, 0.8, 0.71, 0.74, 0.75, 0.46, 0.76, 0.76, 0.0, 0.0, 0.0, 0.43, 0.76, 0.47, 0.0]
+        - [0.47, 0.82, 1.0, 0.68, 0.91, 0.87, 0.91, 0.91, 0.67, 0.68, 0.88, 0.25, 0.78, 0.77, 0.0, 0.0, 0.0, 0.48, 0.73, 0.49, 0.0]
+        - [0.23, 0.72, 0.68, 1.0, 0.83, 0.82, 0.82, 0.62, 0.88, 0.91, 0.83, 0.47, 0.67, 0.68, 0.46, 0.0, 0.0, 0.07, 0.85, 0.44, 0.0]
+        - [0.6, 0.85, 0.91, 0.83, 1.0, 0.86, 0.86, 0.86, 0.77, 0.81, 0.84, 0.46, 0.84, 0.75, 0.26, 0.0, 0.0, 0.46, 0.81, 0.47, 0.0]
+        - [0.28, 0.79, 0.87, 0.82, 0.86, 1.0, 0.95, 0.79, 0.82, 0.81, 0.88, 0.25, 0.79, 0.74, 0.25, 0.0, 0.0, 0.42, 0.82, 0.49, 0.0]
+        - [0.28, 0.78, 0.91, 0.82, 0.86, 0.95, 1.0, 0.83, 0.81, 0.76, 0.88, 0.25, 0.79, 0.74, 0.25, 0.0, 0.0, 0.43, 0.82, 0.49, 0.0]
+        - [0.62, 0.8, 0.91, 0.62, 0.86, 0.79, 0.83, 1.0, 0.51, 0.5, 0.78, 0.25, 0.83, 0.75, 0.0, 0.0, 0.0, 0.65, 0.62, 0.5, 0.0]
+        - [0.22, 0.71, 0.67, 0.88, 0.77, 0.82, 0.81, 0.51, 1.0, 0.93, 0.84, 0.26, 0.69, 0.67, 0.46, 0.0, 0.0, 0.0, 0.83, 0.24, 0.0]
+        - [0.24, 0.74, 0.68, 0.91, 0.81, 0.81, 0.76, 0.5, 0.93, 1.0, 0.78, 0.5, 0.65, 0.69, 0.48, 0.0, 0.0, 0.0, 0.84, 0.25, 0.0]
+        - [0.27, 0.75, 0.88, 0.83, 0.84, 0.88, 0.88, 0.78, 0.84, 0.78, 1.0, 0.24, 0.75, 0.77, 0.24, 0.0, 0.0, 0.25, 0.81, 0.47, 0.0]
+        - [0.25, 0.46, 0.25, 0.47, 0.46, 0.25, 0.25, 0.25, 0.26, 0.5, 0.24, 1.0, 0.23, 0.25, 0.24, 0.0, 0.0, 0.0, 0.47, 0.0, 0.0]
+        - [0.63, 0.76, 0.78, 0.67, 0.84, 0.79, 0.79, 0.83, 0.69, 0.65, 0.75, 0.23, 1.0, 0.84, 0.23, 0.0, 0.0, 0.57, 0.52, 0.26, 0.0]
+        - [0.47, 0.76, 0.77, 0.68, 0.75, 0.74, 0.74, 0.75, 0.67, 0.69, 0.77, 0.25, 0.84, 1.0, 0.21, 0.0, 0.0, 0.27, 0.5, 0.24, 0.0]
+        - [0.0, 0.0, 0.0, 0.46, 0.26, 0.25, 0.25, 0.0, 0.46, 0.48, 0.24, 0.24, 0.23, 0.21, 1.0, 0.0, 0.0, 0.0, 0.43, 0.0, 0.0]
+        - [0.23, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        - [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0]
+        - [0.63, 0.43, 0.48, 0.07, 0.46, 0.42, 0.43, 0.65, 0.0, 0.0, 0.25, 0.0, 0.57, 0.27, 0.0, 0.0, 0.0, 1.0, 0.22, 0.45, 0.0]
+        - [0.23, 0.76, 0.73, 0.85, 0.81, 0.82, 0.82, 0.62, 0.83, 0.84, 0.81, 0.47, 0.52, 0.5, 0.43, 0.0, 0.0, 0.22, 1.0, 0.48, 0.0]
+        - [0.24, 0.47, 0.49, 0.44, 0.47, 0.49, 0.49, 0.5, 0.24, 0.25, 0.47, 0.0, 0.26, 0.24, 0.0, 0.0, 0.0, 0.45, 0.48, 1.0, 0.0]
+        - [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0]
+    source: "AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), Exhibit C.7, PDF p.26"
+    status: verified
+    note: "Industry matrix as printed. It is symmetric but not positive semidefinite (smallest eigenvalue -0.033); with non-negative charges c'Rc stays positive. AM Best reduces the correlations for smaller rating units; that size adjustment is not published."
+  correlation_size_adjustment:
+    value: null
+    source: "AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), PDF p.27"
+    status: to_verify
+  growth_thresholds:
+    value: null
+    source: "AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), Exhibit C.8, PDF p.28; AM Best, Understanding Global BCAR (16 Jul 2026), Exhibit C.2, PDF p.21 (examples only; current industry thresholds not stated)"
+    status: to_verify
+  discount_rate:
+    value: 0.04
+    source: "AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), PDF p.24; AM Best, Understanding Global BCAR (16 Jul 2026), PDF p.19"
+    status: verified
+  discount_factor_by_line:
+    value: {"HO": 0.942, "PAL": 0.941, "CAL": 0.93, "WC": 0.824, "CMP": 0.905, "MPL OCC": 0.882, "MPL CM": 0.911, "SP LIAB": 0.914, "OL OCC": 0.856, "OL CM": 0.891, "PROD OCC": 0.832, "PROD CM": 0.875, "PROP": 0.953, "PHYS": 0.979, "F&S": 0.925, "OTHER": 0.952, "INTL": 0.944, "REIN A": 0.923, "REIN B": 0.843, "REIN C": 0.914, "WTY": 0.976}
+    source: "AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), Exhibit C.6 (sample rating unit, column 'Discount Factor'), PDF p.25"
+    status: approximated
+    rationale: "AM Best discounts reserves at 4% over the rating unit's own or industry payout pattern; the patterns are not published. The sample rating unit's by-line discount factors are used as a stand-in for industry payout patterns."
+  stability_factor_range:
+    value: [0.7, 1.3]
+    source: "AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), PDF p.26; AM Best, Understanding Global BCAR (16 Jul 2026), PDF p.20"
+    status: verified
+    note: "Company-specific; set to 1.00 in assumptions_bcar.yaml."
+  reserve_deficiency_factor:
+    value: null
+    source: "AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), 'Reserve Equity Adjustments', PDF p.23 (AM Best's own view of each rating unit; not published)"
+    status: to_verify
+
+# ---------------------------------------------------------------------------------------------
+# B6. Baseline factors are US industry factors by Schedule P line and size; the Global criteria describe the
+# same method but print no non-life factor table.
+premium:
+  baseline_factors_by_size_and_line:
+    value:
+      very_small:
+        "HO": {"95": 0.323, "99": 0.496, "99.5": 0.566, "99.6": 0.587}
+        "PAL": {"95": 0.267, "99": 0.404, "99.5": 0.459, "99.6": 0.476}
+        "CAL": {"95": 0.275, "99": 0.418, "99.5": 0.476, "99.6": 0.493}
+        "WC": {"95": 0.3, "99": 0.459, "99.5": 0.522, "99.6": 0.543}
+        "CMP": {"95": 0.314, "99": 0.481, "99.5": 0.549, "99.6": 0.57}
+        "MPL OCC": {"95": 0.349, "99": 0.543, "99.5": 0.619, "99.6": 0.646}
+        "MPL CM": {"95": 0.321, "99": 0.496, "99.5": 0.566, "99.6": 0.587}
+        "SP LIAB": {"95": 0.289, "99": 0.445, "99.5": 0.506, "99.6": 0.527}
+        "OL OCC": {"95": 0.33, "99": 0.511, "99.5": 0.583, "99.6": 0.606}
+        "OL CM": {"95": 0.342, "99": 0.53, "99.5": 0.604, "99.6": 0.628}
+        "PROD OCC": {"95": 0.357, "99": 0.554, "99.5": 0.632, "99.6": 0.658}
+        "PROD CM": {"95": 0.328, "99": 0.508, "99.5": 0.58, "99.6": 0.602}
+        "PROP": {"95": 0.303, "99": 0.466, "99.5": 0.53, "99.6": 0.551}
+        "PHYS": {"95": 0.239, "99": 0.361, "99.5": 0.409, "99.6": 0.425}
+        "F&S": {"95": 0.303, "99": 0.466, "99.5": 0.53, "99.6": 0.552}
+        "OTHER": {"95": 0.303, "99": 0.466, "99.5": 0.531, "99.6": 0.552}
+        "INTL": {"95": 0.314, "99": 0.481, "99.5": 0.549, "99.6": 0.569}
+        "REIN A": {"95": 0.326, "99": 0.503, "99.5": 0.572, "99.6": 0.595}
+        "REIN B": {"95": 0.326, "99": 0.505, "99.5": 0.577, "99.6": 0.598}
+        "REIN C": {"95": 0.321, "99": 0.496, "99.5": 0.567, "99.6": 0.59}
+        "WTY": {"95": 0.248, "99": 0.376, "99.5": 0.427, "99.6": 0.442}
+      small:
+        "HO": {"95": 0.281, "99": 0.427, "99.5": 0.485, "99.6": 0.503}
+        "PAL": {"95": 0.239, "99": 0.359, "99.5": 0.406, "99.6": 0.421}
+        "CAL": {"95": 0.248, "99": 0.374, "99.5": 0.425, "99.6": 0.44}
+        "WC": {"95": 0.27, "99": 0.409, "99.5": 0.464, "99.6": 0.483}
+        "CMP": {"95": 0.267, "99": 0.406, "99.5": 0.461, "99.6": 0.478}
+        "MPL OCC": {"95": 0.324, "99": 0.5, "99.5": 0.569, "99.6": 0.594}
+        "MPL CM": {"95": 0.307, "99": 0.471, "99.5": 0.537, "99.6": 0.557}
+        "SP LIAB": {"95": 0.266, "99": 0.405, "99.5": 0.46, "99.6": 0.479}
+        "OL OCC": {"95": 0.286, "99": 0.438, "99.5": 0.498, "99.6": 0.518}
+        "OL CM": {"95": 0.311, "99": 0.477, "99.5": 0.543, "99.6": 0.564}
+        "PROD OCC": {"95": 0.335, "99": 0.517, "99.5": 0.589, "99.6": 0.612}
+        "PROD CM": {"95": 0.315, "99": 0.485, "99.5": 0.553, "99.6": 0.573}
+        "PROP": {"95": 0.266, "99": 0.404, "99.5": 0.459, "99.6": 0.476}
+        "PHYS": {"95": 0.212, "99": 0.318, "99.5": 0.359, "99.6": 0.374}
+        "F&S": {"95": 0.266, "99": 0.404, "99.5": 0.459, "99.6": 0.477}
+        "OTHER": {"95": 0.257, "99": 0.39, "99.5": 0.443, "99.6": 0.459}
+        "INTL": {"95": 0.267, "99": 0.406, "99.5": 0.461, "99.6": 0.478}
+        "REIN A": {"95": 0.282, "99": 0.431, "99.5": 0.489, "99.6": 0.507}
+        "REIN B": {"95": 0.3, "99": 0.461, "99.5": 0.525, "99.6": 0.544}
+        "REIN C": {"95": 0.261, "99": 0.4, "99.5": 0.455, "99.6": 0.474}
+        "WTY": {"95": 0.221, "99": 0.332, "99.5": 0.376, "99.6": 0.389}
+      medium:
+        "HO": {"95": 0.263, "99": 0.398, "99.5": 0.452, "99.6": 0.468}
+        "PAL": {"95": 0.21, "99": 0.314, "99.5": 0.354, "99.6": 0.367}
+        "CAL": {"95": 0.235, "99": 0.354, "99.5": 0.401, "99.6": 0.415}
+        "WC": {"95": 0.251, "99": 0.379, "99.5": 0.429, "99.6": 0.446}
+        "CMP": {"95": 0.245, "99": 0.369, "99.5": 0.419, "99.6": 0.434}
+        "MPL OCC": {"95": 0.295, "99": 0.452, "99.5": 0.513, "99.6": 0.535}
+        "MPL CM": {"95": 0.279, "99": 0.427, "99.5": 0.486, "99.6": 0.504}
+        "SP LIAB": {"95": 0.242, "99": 0.367, "99.5": 0.416, "99.6": 0.432}
+        "OL OCC": {"95": 0.259, "99": 0.394, "99.5": 0.447, "99.6": 0.464}
+        "OL CM": {"95": 0.285, "99": 0.435, "99.5": 0.494, "99.6": 0.513}
+        "PROD OCC": {"95": 0.321, "99": 0.493, "99.5": 0.562, "99.6": 0.583}
+        "PROD CM": {"95": 0.297, "99": 0.455, "99.5": 0.519, "99.6": 0.537}
+        "PROP": {"95": 0.246, "99": 0.373, "99.5": 0.423, "99.6": 0.438}
+        "PHYS": {"95": 0.185, "99": 0.276, "99.5": 0.31, "99.6": 0.322}
+        "F&S": {"95": 0.238, "99": 0.359, "99.5": 0.406, "99.6": 0.422}
+        "OTHER": {"95": 0.229, "99": 0.345, "99.5": 0.39, "99.6": 0.405}
+        "INTL": {"95": 0.245, "99": 0.369, "99.5": 0.419, "99.6": 0.434}
+        "REIN A": {"95": 0.258, "99": 0.391, "99.5": 0.444, "99.6": 0.46}
+        "REIN B": {"95": 0.274, "99": 0.42, "99.5": 0.478, "99.6": 0.495}
+        "REIN C": {"95": 0.246, "99": 0.375, "99.5": 0.427, "99.6": 0.444}
+        "WTY": {"95": 0.194, "99": 0.289, "99.5": 0.327, "99.6": 0.338}
+      large:
+        "HO": {"95": 0.257, "99": 0.388, "99.5": 0.44, "99.6": 0.456}
+        "PAL": {"95": 0.189, "99": 0.282, "99.5": 0.318, "99.6": 0.329}
+        "CAL": {"95": 0.214, "99": 0.32, "99.5": 0.362, "99.6": 0.375}
+        "WC": {"95": 0.232, "99": 0.349, "99.5": 0.394, "99.6": 0.41}
+        "CMP": {"95": 0.235, "99": 0.353, "99.5": 0.4, "99.6": 0.414}
+        "MPL OCC": {"95": 0.273, "99": 0.416, "99.5": 0.472, "99.6": 0.491}
+        "MPL CM": {"95": 0.26, "99": 0.396, "99.5": 0.45, "99.6": 0.466}
+        "SP LIAB": {"95": 0.221, "99": 0.333, "99.5": 0.377, "99.6": 0.392}
+        "OL OCC": {"95": 0.242, "99": 0.366, "99.5": 0.414, "99.6": 0.43}
+        "OL CM": {"95": 0.247, "99": 0.375, "99.5": 0.424, "99.6": 0.44}
+        "PROD OCC": {"95": 0.293, "99": 0.448, "99.5": 0.509, "99.6": 0.529}
+        "PROD CM": {"95": 0.279, "99": 0.426, "99.5": 0.485, "99.6": 0.502}
+        "PROP": {"95": 0.237, "99": 0.358, "99.5": 0.406, "99.6": 0.42}
+        "PHYS": {"95": 0.168, "99": 0.249, "99.5": 0.28, "99.6": 0.29}
+        "F&S": {"95": 0.22, "99": 0.33, "99.5": 0.373, "99.6": 0.387}
+        "OTHER": {"95": 0.211, "99": 0.316, "99.5": 0.357, "99.6": 0.371}
+        "INTL": {"95": 0.234, "99": 0.353, "99.5": 0.4, "99.6": 0.414}
+        "REIN A": {"95": 0.242, "99": 0.367, "99.5": 0.416, "99.6": 0.431}
+        "REIN B": {"95": 0.258, "99": 0.393, "99.5": 0.447, "99.6": 0.462}
+        "REIN C": {"95": 0.231, "99": 0.351, "99.5": 0.399, "99.6": 0.414}
+        "WTY": {"95": 0.176, "99": 0.262, "99.5": 0.296, "99.6": 0.305}
+    source: "AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), Appendix 5, PDF p.45"
+    status: verified
+    note: "Typical factors for a rating unit with break-even profitability. Size -> Schedule P line -> level -> factor. Lines: HO homeowners/farmowners, PAL private passenger auto liability, CAL commercial auto liability, WC workers compensation, CMP commercial multiperil, MPL medical professional liability, SP LIAB special liability, OL other liability, PROD products liability, PROP special property, PHYS auto physical damage, F&S fidelity and surety, OTHER other (incl. credit, A&H), INTL international, REIN A/B/C non-proportional assumed property/liability/financial, WTY warranty."
+  large_size_threshold_usd_m:
+    value: {"HO": 30.0, "PAL": 30.0, "CAL": 30.0, "WC": 30.0, "CMP": 30.0, "MPL OCC": 30.0, "MPL CM": 30.0, "SP LIAB": 30.0, "OL OCC": 30.0, "OL CM": 30.0, "PROD OCC": 30.0, "PROD CM": 30.0, "PROP": 30.0, "PHYS": 30.0, "F&S": 30.0, "OTHER": 30.0, "INTL": 30.0, "REIN A": 30.0, "REIN B": 30.0, "REIN C": 30.0, "WTY": 30.0}
+    source: "AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), Appendix 3, PDF p.43"
+    status: verified
+    note: "A line is 'Large' above this amount (USD millions)."
+  line_correlation:
+    value:
+      labels: ["HO", "PAL", "CAL", "WC", "CMP", "MPL OCC", "MPL CM", "SP LIAB", "OL OCC", "OL CM", "PROD OCC", "PROD CM", "PROP", "PHYS", "F&S", "OTHER", "INTL", "REIN A", "REIN B", "REIN C", "WTY"]
+      matrix:
+        - [1.0, 0.62, 0.7, 0.67, 0.7, 0.46, 0.46, 0.66, 0.65, 0.67, 0.51, 0.49, 0.67, 0.67, 0.0, 0.5, 0.25, 0.46, 0.49, 0.51, 0.0]
+        - [0.62, 1.0, 0.71, 0.63, 0.47, 0.29, 0.29, 0.52, 0.51, 0.5, 0.61, 0.65, 0.19, 0.72, 0.0, 0.46, 0.43, 0.0, 0.59, 0.44, 0.0]
+        - [0.7, 0.71, 1.0, 0.89, 0.87, 0.8, 0.8, 0.71, 0.82, 0.8, 0.85, 0.78, 0.5, 0.82, 0.0, 0.49, 0.26, 0.2, 0.88, 0.77, 0.0]
+        - [0.67, 0.63, 0.89, 1.0, 0.84, 0.79, 0.8, 0.71, 0.89, 0.88, 0.84, 0.83, 0.46, 0.79, 0.0, 0.68, 0.27, 0.0, 0.82, 0.69, 0.0]
+        - [0.7, 0.47, 0.87, 0.84, 1.0, 0.77, 0.78, 0.81, 0.82, 0.79, 0.68, 0.68, 0.66, 0.78, 0.0, 0.5, 0.25, 0.25, 0.77, 0.7, 0.0]
+        - [0.46, 0.29, 0.8, 0.79, 0.77, 1.0, 0.94, 0.51, 0.85, 0.79, 0.84, 0.68, 0.46, 0.66, 0.0, 0.48, 0.22, 0.0, 0.78, 0.79, 0.0]
+        - [0.46, 0.29, 0.8, 0.8, 0.78, 0.94, 1.0, 0.51, 0.88, 0.84, 0.83, 0.76, 0.43, 0.65, 0.0, 0.48, 0.22, 0.0, 0.85, 0.81, 0.0]
+        - [0.66, 0.52, 0.71, 0.71, 0.81, 0.51, 0.51, 1.0, 0.69, 0.68, 0.47, 0.49, 0.77, 0.76, 0.0, 0.48, 0.44, 0.25, 0.61, 0.66, 0.0]
+        - [0.65, 0.51, 0.82, 0.89, 0.82, 0.85, 0.88, 0.69, 1.0, 0.94, 0.85, 0.83, 0.48, 0.77, 0.0, 0.68, 0.46, 0.0, 0.85, 0.79, 0.0]
+        - [0.67, 0.5, 0.8, 0.88, 0.79, 0.79, 0.84, 0.68, 0.94, 1.0, 0.82, 0.78, 0.48, 0.83, 0.0, 0.69, 0.24, 0.0, 0.82, 0.82, 0.0]
+        - [0.51, 0.61, 0.85, 0.84, 0.68, 0.84, 0.83, 0.47, 0.85, 0.82, 1.0, 0.8, 0.26, 0.77, 0.0, 0.5, 0.25, 0.0, 0.83, 0.77, 0.0]
+        - [0.49, 0.65, 0.78, 0.83, 0.68, 0.68, 0.76, 0.49, 0.83, 0.78, 0.8, 1.0, 0.26, 0.67, 0.0, 0.69, 0.47, 0.0, 0.82, 0.67, 0.0]
+        - [0.67, 0.19, 0.5, 0.46, 0.66, 0.46, 0.43, 0.77, 0.48, 0.48, 0.26, 0.26, 1.0, 0.5, 0.0, 0.24, 0.25, 0.65, 0.28, 0.64, 0.0]
+        - [0.67, 0.72, 0.82, 0.79, 0.78, 0.66, 0.65, 0.76, 0.77, 0.83, 0.77, 0.67, 0.5, 1.0, 0.0, 0.49, 0.26, 0.0, 0.71, 0.8, 0.0]
+        - [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        - [0.5, 0.46, 0.49, 0.68, 0.5, 0.48, 0.48, 0.48, 0.68, 0.69, 0.5, 0.69, 0.24, 0.49, 0.0, 1.0, 0.25, 0.0, 0.68, 0.49, 0.0]
+        - [0.25, 0.43, 0.26, 0.27, 0.25, 0.22, 0.22, 0.44, 0.46, 0.24, 0.25, 0.47, 0.25, 0.26, 0.0, 0.25, 1.0, 0.0, 0.26, 0.26, 0.0]
+        - [0.46, 0.0, 0.2, 0.0, 0.25, 0.0, 0.0, 0.25, 0.0, 0.0, 0.0, 0.0, 0.65, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.23, 0.0]
+        - [0.49, 0.59, 0.88, 0.82, 0.77, 0.78, 0.85, 0.61, 0.85, 0.82, 0.83, 0.82, 0.28, 0.71, 0.0, 0.68, 0.26, 0.0, 1.0, 0.75, 0.0]
+        - [0.51, 0.44, 0.77, 0.69, 0.7, 0.79, 0.81, 0.66, 0.79, 0.82, 0.77, 0.67, 0.64, 0.8, 0.0, 0.49, 0.26, 0.23, 0.75, 1.0, 0.0]
+        - [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0]
+    source: "AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), Exhibit C.10, PDF p.32"
+    status: verified
+    note: "Industry matrix as printed. It is symmetric but not positive semidefinite (smallest eigenvalue -0.030); with non-negative charges c'Rc stays positive. AM Best reduces the correlations for smaller rating units; that size adjustment is not published."
+  correlation_size_adjustment:
+    value: null
+    source: "AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), PDF p.32"
+    status: to_verify
+  growth_thresholds:
+    value: null
+    source: "AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), Exhibit C.8, PDF p.28; AM Best, Understanding Global BCAR (16 Jul 2026), Exhibit C.2, PDF p.21 (examples only; current industry thresholds not stated)"
+    status: to_verify
+  profitability_factor_range:
+    value: [0.8, 1.2]
+    source: "AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), PDF p.29; AM Best, Understanding Global BCAR (16 Jul 2026), PDF p.23"
+    status: verified
+    note: "Company-specific; set to 1.00 in assumptions_bcar.yaml."
+  underwriting_cycle_factor:
+    value: null
+    source: "AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), PDF p.30 (described, not printed)"
+    status: to_verify
+
+# ---------------------------------------------------------------------------------------------
+non_life_factors_global:
+  baseline_factors_by_line:
+    value: null
+    source: "AM Best, Understanding Global BCAR (16 Jul 2026), 'Non-Life Reserves Capital Factors' PDF p.20 and 'Non-Life Premiums Capital Factors' PDF p.23 (method described, no table printed)"
+    status: to_verify
+
+# ---------------------------------------------------------------------------------------------
+# B7.
+business_risk:
+  off_balance_sheet_factor:
+    value: 0.01
+    source: "AM Best, Understanding Global BCAR (16 Jul 2026), 'B7 Business Risk', PDF p.25; AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), PDF p.32"
+    status: verified
+    note: "Nominal 1% on off-balance-sheet items; analysts can raise it to 100%."
+
+# ---------------------------------------------------------------------------------------------
+# B8.
+catastrophe:
+  return_period_by_level:
+    value: {"95": 20, "99": 100, "99.5": 200, "99.6": 250}
+    source: "AM Best, Understanding Global BCAR (16 Jul 2026), Exhibit C.3, PDF p.27; AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), Exhibit C.12, PDF p.34"
+    status: verified
+  pml_basis:
+    value: "per-occurrence, all perils combined, worldwide, net of reinsurance, including reinstatement premiums, pre-tax"
+    source: "AM Best, Understanding Global BCAR (16 Jul 2026), 'B8 Catastrophe Risk', PDF p.26; AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), PDF p.34"
+    status: verified
+    note: "Added to required capital at each confidence level, inside the square root; available capital is not reduced in the standard BCAR."
+  stress_test:
+    value: {"surplus_reduction_return_period": 100, "surplus_reduction_basis": "net post-tax PML including reinstatement premium", "recoverables_increase_share_of_gross_less_net": 0.4, "reserves_increase_share_of_net": 0.4}
+    source: "AM Best, Understanding Global BCAR (16 Jul 2026), 'Stress Test Adjustments', PDF p.28; AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), PDF p.37; AM Best, Catastrophe Analysis in Best's Credit Ratings (27 Feb 2026), 'BCAR Stress Test', PDF p.5"
+    status: verified
+    note: "Natural catastrophe stress test. 40% of (gross - net) is a minimum. B8 is kept in the stressed BCAR."
+
+# ---------------------------------------------------------------------------------------------
+available_capital:
+  components:
+    value: ["reported capital (surplus)", "asset equity", "reserve equity", "net economic value due to long-term business", "unearned premium equity", "reinsurance", "hybrid debt", "future operating losses", "intangibles", "goodwill"]
+    source: "AM Best, Understanding Global BCAR (16 Jul 2026), Exhibit B.4, PDF p.6"
+    status: verified
+  goodwill_and_intangibles_deduction:
+    value: 1.0
+    source: "AM Best, Available Capital and Insurance Holding Company Analysis (18 Sep 2025), 'Goodwill & Other Intangibles', PDF p.22"
+    status: verified
+    note: "Excluded from available capital."
+  unearned_premium_equity_under_us_gaap:
+    value: 0.0
+    source: "AM Best, Available Capital and Insurance Holding Company Analysis (18 Sep 2025), 'Unearned Premium Equity', PDF p.20"
+    status: verified
+    note: "The adjustment adds an asset for deferred acquisition costs under regimes that do not allow one, 'similar to that reflected in US GAAP financials'; US GAAP equity already carries the asset. AM Best also deducts a risk charge on unearned premium from this equity; the charge is not published and is omitted."
+  loss_reserve_equity:
+    value: "tax-affected difference between carried reserves and AM Best's view of ultimate reserves discounted at 4%"
+    source: "AM Best, Available Capital and Insurance Holding Company Analysis (18 Sep 2025), 'Loss Reserve Equity', PDF p.21; AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), PDF p.35 and Exhibits B.2/C.6, PDF p.4 and p.25"
+    status: verified
+    note: "Exhibit check: (362,000 - 342,709) x (1 - 20%) = 15,433."
+  fixed_income_equity_caps:
+    value: [-0.15, 0.1]
+    source: "AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), PDF p.36"
+    status: verified
+    note: "Pre-tax market value adjustment limited to +10% / -15% of reported capital under US statutory accounting. Zero here: US GAAP carries the debt securities at fair value."
+  hybrid_equity_credit_limit:
+    value: 0.2
+    source: "AM Best, Understanding Global BCAR (16 Jul 2026), 'Hybrid Instruments', PDF p.27; AM Best, Available Capital and Insurance Holding Company Analysis (18 Sep 2025), PDF p.3-4"
+    status: verified
+    note: "Equity credit for hybrids up to 20% of total available capital; senior debt receives no equity credit (ACH PDF p.5)."
+  surplus_note_equity_credit_max:
+    value: {"third_party": 0.9, "affiliate": 0.95}
+    source: "AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), PDF p.36"
+    status: verified
+    note: "US statutory surplus notes; not applicable to the reference company."
+  tax_rate_basis:
+    value: "three-year average effective tax rate, adjustable to the projected medium-term rate"
+    source: "AM Best, Understanding Global BCAR (16 Jul 2026), PDF p.27; AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), PDF p.35"
+    status: verified
+  deferred_tax_asset_treatment:
+    value: null
+    source: "not addressed in the five AM Best documents read"
+    status: to_verify
+  equity_credit_for_reference_company_instruments:
+    value: null
+    source: "AM Best, Available Capital and Insurance Holding Company Analysis (18 Sep 2025), Section B, PDF p.5-12 (instrument-by-instrument assessment; AM Best's result is not published)"
+    status: to_verify
+
+# ---------------------------------------------------------------------------------------------
+published_result:
+  reference_company_assessment_ye2025:
+    value: "Strongest"
+    source: "AM Best press release of 16 Apr 2026, 'AM Best Upgrades Credit Ratings of SiriusPoint Ltd. and Its Subsidiaries', as reproduced in data/raw/docs/ambest_siriuspoint_rating_action_2026-04-16_bernews.html"
+    status: verified
+    note: "'risk-adjusted capitalisation, which was at the strongest level at year-end 2025, as measured by BCAR'. A category, not a score."
+  reference_company_bcar_scores:
+    value: null
+    source: "AM Best publishes BCAR scores in Best's Credit Reports (subscription); not obtained"
+    status: to_verify

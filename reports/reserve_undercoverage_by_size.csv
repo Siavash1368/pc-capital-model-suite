@@ -1,0 +1,4 @@
+size_tercile,companies,used,coverage_95,mean_z,sd_z,rms_z,share_over_predicted,coverage_95_bias_removed,coverage_95_after_scaling
+small,161,161,0.7950,0.4261,1.5570,1.6096,0.3478,0.8385,0.9752
+medium,160,160,0.8187,-0.2580,2.2055,2.2137,0.5188,0.8063,0.9875
+large,161,161,0.6522,-0.9988,2.8980,3.0568,0.5963,0.6335,0.9689

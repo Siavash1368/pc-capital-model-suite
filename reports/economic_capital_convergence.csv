@@ -1,0 +1,2 @@
+level,batches,paths_per_batch,var_mean,var_se_full_sample,var_batch_cv,tvar_mean,tvar_se_full_sample,tvar_batch_cv
+0.9950,10,20000,1325.5173,4.5396,0.0108,1509.6083,7.5942,0.0159

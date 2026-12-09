@@ -82,3 +82,23 @@ Treasury yields `DGS1, DGS2, DGS5, DGS10, DGS30`; ICE BofA option-adjusted sprea
 BAMLC0A1CAAA, BAMLC0A2CAA, BAMLC0A3CA, BAMLC0A4CBBB, BAMLH0A0HYM2`; `SP500`; `DEXUSUK`, `DEXUSEU`.
 The ICE BofA series on FRED expose only recent history, so they cannot be used on their own to
 calibrate a 2008-style spread shock.
+
+## 5. Documents added for the other frameworks and for verification
+
+| Document | File in `data/raw/docs/` | Use |
+|---|---|---|
+| BMA, Insurance Group Solvency Requirement Amendment Rules 2024, as made (BR 17/2024) | `bma_group_solvency_amendment_rules_2024_made_br17.pdf` | Verification of the BSCR factor tables |
+| BMA, Class 4 and Class 3B Solvency Requirement Amendment Rules 2024, as made (BR 20/2024) | `bma_class4_3b_solvency_amendment_rules_2024_made_br20.pdf` | Same |
+| Gazetted instruments BR 17/2024 and BR 20/2024 (bermudalaws.bm) | `bermudalaws_br17_2024_...pdf`, `bermudalaws_br20_2024_...pdf` | Making and operative dates |
+| BMA Consultation Paper, BSCR Changes, April 2015 | `bma_consultation_paper_bscr_changes_2015_04.pdf` | Intended geographic diversification formula |
+| Commission Delegated Regulation (EU) 2015/35, consolidated 14 Nov 2024 | `eu_delegated_regulation_2015_35_consolidated_20241114.xhtml` | Solvency II standard formula |
+| Directive 2009/138/EC, consolidated 17 Jan 2025 | `eu_directive_2009_138_ec_consolidated_20250117.html` | Module correlation matrix (Annex IV) |
+| AM Best, Understanding Global BCAR; Understanding BCAR for US P/C Insurers; Best's Credit Rating Methodology; Catastrophe Analysis; Available Capital and Insurance Holding Company Analysis | `ambest_*.pdf` | BCAR formula, factor tables, assessment thresholds |
+| Two news-site reproductions of AM Best's 16 April 2026 release on SiriusPoint | `ambest_siriuspoint_rating_action_2026-04-16_*.html` | Published BCAR assessment category (secondary sources; the original release was not downloadable by script) |
+| SiriusPoint third-quarter 2026 earnings release (investor site) | `spnt_q3_2026_release.html` | Run-off loss portfolio transfer statement, BSCR estimate of 232%, equity and debt at 30 Sept 2026 |
+
+Not obtained: S&P Global Ratings' insurer capital criteria (the public page returned an access
+error to a single ordinary request; no further attempt was made), and the original SEC-hosted
+filings (sec.gov requires a contact in the request header; the investor-site copies are used).
+
+FRED series added: `DEXSDUS` (SEK per USD).

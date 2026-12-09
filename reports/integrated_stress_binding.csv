@@ -1,0 +1,10 @@
+scenario,binding_framework,metric,metric_definition,headroom,headroom_pct_of_available,thresholds_breached
+base,BCAR,43.1573,BCAR at 99.6,655.2960,0.2421,none
+cat_1_in_250,BCAR,35.8669,BCAR at 99.6,354.0174,0.1449,none
+reserve_deterioration,BCAR,33.7158,BCAR at 99.6,285.7965,0.1162,none
+spreads_up,BCAR,37.6572,BCAR at 99.6,416.3952,0.1688,none
+equities_down,BCAR,41.5789,BCAR at 99.6,580.5709,0.2211,none
+rates_up,BCAR,42.8764,BCAR at 99.6,629.9367,0.2384,none
+rates_down,BCAR,43.4139,BCAR at 99.6,680.2361,0.2455,none
+reinsurer_downgrade,BCAR,41.4213,BCAR at 99.6,592.6441,0.2190,none
+combined,BCAR,13.8932,BCAR at 99.6,-285.8320,-0.1481,"Solvency II, BCAR, S&P proxy"

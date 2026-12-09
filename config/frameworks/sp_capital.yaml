@@ -1,0 +1,185 @@
+# S&P Global Ratings insurer risk-based capital adequacy (2023 criteria) - PUBLIC-DATA PROXY.
+#
+# S&P's criteria article could not be read (HTTP 403 on one ordinary request, 2026-12-09), so this
+# file holds NO value taken from S&P's text. Every leaf is {value, source, status[, note]}.
+#   status: verified     -> read in an S&P document. None in this file.
+#   status: approximated -> a proxy built from public data already in this repository (Schedule P
+#                           volatility study, synthetic catastrophe event set, BMA BSCR tables).
+#                           It is NOT an S&P value.
+#   status: to_verify    -> a claimed S&P value or structural feature that was not confirmed.
+#                           value is null where no number is known.
+# The BMA factors and correlation matrices copied below are verified as BMA values in
+# config/frameworks/bscr.yaml; as stand-ins for S&P's charges they are approximations and are
+# labelled so.
+
+meta:
+  framework: "S&P insurer risk-based capital adequacy - public-data proxy"
+  criteria_title: "Insurer Risk-Based Capital Adequacy - Methodology And Assumptions"
+  criteria_date: "2023-11-15"
+  url: "https://www.spglobal.com/ratings/en/research/articles/231115-criteria-insurance-general-insurer-risk-based-capital-adequacy-methodology-and-assumptions-12862217"
+  access_attempt: "one ordinary request on 2026-12-09 returned HTTP 403 Forbidden; no further attempt made"
+  basis: "All charges are proxies. Amounts are USD millions, before tax."
+
+# ---------------------------------------------------------------------------------------------
+confidence_levels:
+  value: [99.5, 99.8, 99.95, 99.99]
+  source: "Task specification for this module (claimed levels of the 2023 criteria); S&P criteria article not readable"
+  status: to_verify
+  note: "Not read in S&P's text. The mapping of these levels to rating categories is not recorded here."
+
+catastrophe_metric_by_level:
+  value: {"99.5": aep_200, "99.8": aep_500, "99.95": aep_2000, "99.99": aep_10000}
+  source: "pccap/engines/cat.py summary(): annual aggregate exceedance loss of the synthetic event set at the matching return period"
+  status: approximated
+  note: "Return period = 1 / (1 - level). The event set is fitted to two disclosed PML points per zone; the 1-in-2,000 and 1-in-10,000 points are far extrapolations (20 simulated years exceed the 1-in-10,000 point)."
+
+# ---------------------------------------------------------------------------------------------
+# S&P charge tables: not available. Placeholders so that the gap is explicit.
+sp_charge_tables:
+  non_life_premium_risk:
+    value: null
+    source: "S&P criteria article (URL in meta); not readable"
+    status: to_verify
+  non_life_reserve_risk:
+    value: null
+    source: "S&P criteria article (URL in meta); not readable"
+    status: to_verify
+  natural_catastrophe_risk:
+    value: null
+    source: "S&P criteria article (URL in meta); not readable"
+    status: to_verify
+  bond_credit_risk:
+    value: null
+    source: "S&P criteria article (URL in meta); not readable"
+    status: to_verify
+  equity_risk:
+    value: null
+    source: "S&P criteria article (URL in meta); not readable"
+    status: to_verify
+  reinsurer_counterparty_risk:
+    value: null
+    source: "S&P criteria article (URL in meta); not readable"
+    status: to_verify
+  diversification_and_correlations:
+    value: null
+    source: "S&P criteria article (URL in meta); not readable"
+    status: to_verify
+  total_adjusted_capital_definition:
+    value: null
+    source: "S&P criteria article (URL in meta); not readable"
+    status: to_verify
+
+# ---------------------------------------------------------------------------------------------
+reserve_risk:
+  distribution:
+    value: lognormal
+    source: "Modelling choice of this repository (same form as pccap/analysis/reserve_study.py _lognormal_factor)"
+    status: approximated
+    note: "charge = reserve x (exp(sigma z - sigma^2/2) - 1), sigma^2 = ln(1 + CoV^2), z = normal quantile of the level"
+  cov_ultimate_industry:
+    value: {comauto: 0.052891, medmal: 0.105727, othliab: 0.066119, ppauto: 0.048582, prodliab: 0.293761, wkcomp: 0.038152}
+    source: "data/processed/reserve_risk_params.csv, column cov_ultimate_mack (Mack standard error of the industry triangle / reserve; CAS Schedule P, two releases)"
+    status: approximated
+  cov_one_year_industry:
+    value: {comauto: 0.039380, medmal: 0.082513, othliab: 0.050043, ppauto: 0.044630, prodliab: 0.230994, wkcomp: 0.030686}
+    source: "data/processed/reserve_risk_params.csv, column cov_one_year_mw (Merz-Wuthrich one-year standard error / reserve)"
+    status: approximated
+  cov_ultimate_company_median:
+    value: {comauto: 0.377452, medmal: 0.314575, othliab: 0.520740, ppauto: 0.174227, prodliab: 0.901937, wkcomp: 0.188314}
+    source: "data/processed/reserve_risk_params.csv, column median_company_cov_ultimate (median over single companies of Mack CoV)"
+    status: approximated
+    note: "Median Schedule P company in one line is very small; used only for the upper-bound sensitivity."
+  one_year_share_of_ultimate:
+    value: {comauto: 0.739226, medmal: 0.784321, othliab: 0.760899, ppauto: 0.915893, prodliab: 0.774995, wkcomp: 0.800790}
+    source: "data/processed/reserve_risk_params.csv, column one_year_share_of_ultimate"
+    status: approximated
+    note: "Company one-year CoV = company ultimate CoV x this share, as in reserve_study.py."
+
+premium_risk:
+  distribution:
+    value: lognormal
+    source: "Modelling choice of this repository (same form as pccap/engines/premium.py lognormal_excess)"
+    status: approximated
+    note: "charge = net written premium x mean loss ratio x (exp(sigma z - sigma^2/2) - 1), sigma^2 = ln(1 + (sd/mean)^2)"
+  mean_loss_ratio:
+    value: {comauto: 0.664981, medmal: 0.816051, othliab: 0.590839, ppauto: 0.705624, prodliab: 0.346188, wkcomp: 0.640079}
+    source: "data/processed/premium_risk_params.csv, column mean_loss_ratio (CAS Schedule P, net incurred at lag 10 / net earned premium)"
+    status: approximated
+  sd_loss_ratio_industry:
+    value: {comauto: 0.088583, medmal: 0.179754, othliab: 0.096854, ppauto: 0.074987, prodliab: 0.138822, wkcomp: 0.135818}
+    source: "data/processed/premium_risk_params.csv, column sd_industry (standard deviation of the industry accident-year loss ratio)"
+    status: approximated
+  sd_loss_ratio_company_median:
+    value: {comauto: 0.127598, medmal: 0.257375, othliab: 0.157294, ppauto: 0.097062, prodliab: 0.273424, wkcomp: 0.172129}
+    source: "data/processed/premium_risk_params.csv, column sd_company_median"
+    status: approximated
+    note: "Used only for the upper-bound sensitivity."
+
+# ---------------------------------------------------------------------------------------------
+proxy_scaling:
+  reference_tvar_level:
+    value: 0.99
+    source: "config/frameworks/bscr.yaml capital_requirements.calibration ('99.0% TVaR over a one-year time horizon', BMA handbook C18, PDF p.110)"
+    status: approximated
+    note: "BMA factors are rescaled to each confidence level by z(level) / (pdf(z_0.99) / 0.01), the ratio of a normal quantile to the normal 99% TVaR multiple (2.665). A proxy: credit and equity losses are not normal, and the BMA does not say its factors scale this way."
+  factor_cap:
+    value: 1.0
+    source: "Modelling choice: a scaled factor cannot exceed 100% of the exposure"
+    status: approximated
+
+bond_credit_risk:
+  base_factors_by_class_and_rating:
+    value:
+      corporate_and_sovereign_bonds: {"0": 0.0, "1": 0.004, "2": 0.008, "3": 0.015, "4": 0.03, "5": 0.08, "6": 0.15, "7": 0.263, "8": 0.35}
+      residential_mortgage_backed_securities: {"1": 0.006, "2": 0.012, "3": 0.02, "4": 0.04, "5": 0.11, "6": 0.25, "7": 0.35, "8": 0.35}
+      cmbs_and_asset_backed_securities: {"1": 0.005, "2": 0.01, "3": 0.018, "4": 0.035, "5": 0.1, "6": 0.2, "7": 0.3, "8": 0.35}
+      cash_and_cash_equivalents: {"0": 0.0, "1": 0.001, "2": 0.002, "3": 0.003, "4": 0.005, "5": 0.015, "6": 0.04, "7": 0.06, "8": 0.09}
+    source: "BMA Group Solvency Requirement Amendment Rules 2024, Schedule I, Table 1A (copied from config/frameworks/bscr.yaml fixed_income_risk.capital_factors_by_class_and_rating)"
+    status: approximated
+    note: "BMA fixed-income factors used as a stand-in for S&P bond charges and rescaled by proxy_scaling. Not S&P values. Keys are BSCR ratings."
+
+equity_risk:
+  base_shocks_by_class:
+    value:
+      strategic_holdings_listed: 0.2
+      duration_based: 0.2
+      listed_equity_securities_in_developed_markets: 0.35
+      strategic_holdings_unlisted: 0.2
+      other_equities: 0.45
+      infrastructure: 0.25
+      equity_real_estate_1: 0.1
+      equity_real_estate_2: 0.2
+    source: "BMA Group Solvency Requirement Amendment Rules 2024, Schedule I, Table 2B (copied from config/frameworks/bscr.yaml equity_risk.shocks_by_class)"
+    status: approximated
+    note: "BMA equity shocks used as a stand-in for S&P equity charges and rescaled by proxy_scaling. Not S&P values. Classes are summed without diversification."
+
+reinsurer_credit_risk:
+  base_factors_by_rating:
+    value: {"0": 0.0, "1": 0.007, "2": 0.015, "3": 0.035, "4": 0.07, "5": 0.12, "6": 0.2, "7": 0.17, "8": 0.35}
+    source: "BMA Group Solvency Requirement Amendment Rules 2024, Schedule I, Table 8A (copied from config/frameworks/bscr.yaml credit_risk.capital_factors_reinsurance_by_bscr_rating)"
+    status: approximated
+    note: "BMA reinsurance credit factors used as a stand-in for S&P reinsurer charges and rescaled by proxy_scaling. Not S&P values. Rating 7 (17%) is below rating 6 (20%) as printed in the BMA rules. No single-counterparty diversification adjustment."
+
+# ---------------------------------------------------------------------------------------------
+correlation_matrices:
+  market:
+    value:
+      labels: [bond_credit, equity]
+      matrix: [[1.0, 0.5], [0.5, 1.0]]
+    source: "BMA handbook D1.4 Table B, fixed income / equity entry (config/frameworks/bscr.yaml correlation_matrices.market_risk)"
+    status: approximated
+    note: "BMA correlation used as a stand-in for S&P's diversification. Not an S&P value."
+  p_and_c:
+    value:
+      labels: [premium, reserve, catastrophe]
+      matrix: [[1.0, 0.25, 0.125], [0.25, 1.0, 0.0], [0.125, 0.0, 1.0]]
+    source: "BMA handbook D1.5 Table C (config/frameworks/bscr.yaml correlation_matrices.p_and_c_risk)"
+    status: approximated
+    note: "BMA correlation used as a stand-in for S&P's diversification. Not an S&P value."
+  top_level:
+    value:
+      labels: [market, credit, p_and_c]
+      matrix: [[1.0, 0.25, 0.125], [0.25, 1.0, 0.5], [0.125, 0.5, 1.0]]
+    source: "BMA handbook D1.3 Table A (config/frameworks/bscr.yaml correlation_matrices.basic_bscr)"
+    status: approximated
+    note: "BMA correlation used as a stand-in for S&P's diversification. Not an S&P value."

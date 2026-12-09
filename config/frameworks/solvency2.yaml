@@ -1,0 +1,606 @@
+# Solvency II standard formula (SCR) - parameters for a non-life / NSLT-health (re)insurer.
+#
+# Every parameter leaf is {value, source, status[, note]}.
+#   status: verified  -> the value was read in the downloaded official text cited in `source`
+#                        (tables as text; formulas, which EUR-Lex publishes as images, were read
+#                        from the images embedded in the same file).
+#   status: to_verify -> the value is not in the downloaded texts (value is null).
+#
+# "DR" = Commission Delegated Regulation (EU) 2015/35, consolidated version 02015R0035-20241114
+#        (the version in force at 31 December 2025; the next consolidated version, 20270130, is not yet applicable).
+# "Directive" = Directive 2009/138/EC, consolidated version 02009L0138-20250117.
+# Decimal commas of the official text are written as decimal points; percentages as fractions.
+
+meta:
+  framework: Solvency II standard formula
+  jurisdiction: European Union / EEA
+  documents:
+    - title: "Commission Delegated Regulation (EU) 2015/35 (consolidated 14.11.2024, 02015R0035-20241114)"
+      url: "http://publications.europa.eu/resource/cellar/d4117d51-ac28-11ef-acb1-01aa75ed71a1.0001.02/DOC_1"
+      landing_page: "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02015R0035-20241114"
+      local_file: data/raw/docs/eu_delegated_regulation_2015_35_consolidated_20241114.xhtml
+      retrieved: "2026-12-09"
+    - title: "Directive 2009/138/EC (consolidated 17.01.2025, 02009L0138-20250117)"
+      url: "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02009L0138-20250117"
+      local_file: data/raw/docs/eu_directive_2009_138_ec_consolidated_20250117.html
+      retrieved: "2026-12-09"
+  not_included: >
+    Life and SLT-health sub-modules, health catastrophe scenarios (Annex XVI), EEA natural catastrophe
+    risk factors and zone weights (Annexes V-X, XXII-XXVI), motor/marine/aviation/fire man-made
+    scenarios (they need sums insured), credit derivatives, re-securitisations, the duration-based
+    equity sub-module, the MCR.
+
+# ---------------------------------------------------------------------------------------------
+scr:
+  structure:
+    value: "SCR = BSCR + SCR_operational + Adj (loss-absorbing capacity of technical provisions and deferred taxes)"
+    source: "Directive Art. 103"
+    status: verified
+  confidence_level:
+    value: 0.995
+    source: "Directive Art. 101(3) (Value-at-Risk of basic own funds, 99.5 % over one year)"
+    status: verified
+  bscr_correlation:
+    value:
+      labels: [market, counterparty_default, life, health, non_life]
+      matrix:
+        - [1, 0.25, 0.25, 0.25, 0.25]
+        - [0.25, 1, 0.25, 0.25, 0.5]
+        - [0.25, 0.25, 1, 0.25, 0]
+        - [0.25, 0.25, 0.25, 1, 0]
+        - [0.25, 0.5, 0, 0, 1]
+    source: "Directive Annex IV point 1 (BSCR = sqrt(sum Corr_ij SCR_i SCR_j)); intangible asset module added by DR Art. 87"
+    status: verified
+  intangible_asset_factor:
+    value: 0.8
+    source: "DR Art. 203 (SCR_intangible = 0.8 x V_intangibles)"
+    status: verified
+
+# ---------------------------------------------------------------------------------------------
+non_life:
+  module_correlation:
+    value:
+      labels: [premium_reserve, catastrophe, lapse]
+      matrix:
+        - [1, 0.25, 0]
+        - [0.25, 1, 0]
+        - [0, 0, 1]
+    source: "DR Art. 114(2)-(3)"
+    status: verified
+  premium_reserve_multiplier:
+    value: 3
+    source: "DR Art. 115 (SCR_nl prem res = 3 x sigma_nl x V_nl)"
+    status: verified
+  geographical_diversification:
+    value: {constant: 0.75, div_weight: 0.25, default_div: 1.0}
+    source: "DR Art. 116(2) and, for NSLT health, Art. 147(2) (V_s = (V_prem,s + V_res,s) x (0.75 + 0.25 DIV_s)); Art. 116(7) / 147(7) (DIV_s = 1 or Annex III)"
+    status: verified
+  segments:
+    value:
+      labels: [motor_vehicle_liability, other_motor, marine_aviation_transport, fire_and_other_property,
+               general_liability, credit_and_suretyship, legal_expenses, assistance,
+               miscellaneous_financial_loss, np_casualty_reinsurance,
+               np_marine_aviation_transport_reinsurance, np_property_reinsurance]
+      annex_i_lines_of_business:
+        motor_vehicle_liability: [4, 16]
+        other_motor: [5, 17]
+        marine_aviation_transport: [6, 18]
+        fire_and_other_property: [7, 19]
+        general_liability: [8, 20]
+        credit_and_suretyship: [9, 21]
+        legal_expenses: [10, 22]
+        assistance: [11, 23]
+        miscellaneous_financial_loss: [12, 24]
+        np_casualty_reinsurance: [26]
+        np_marine_aviation_transport_reinsurance: [27]
+        np_property_reinsurance: [28]
+    source: "DR Annex II (segments 1 to 12, in this order)"
+    status: verified
+  sigma_premium_gross:
+    value:
+      motor_vehicle_liability: 0.10
+      other_motor: 0.08
+      marine_aviation_transport: 0.15
+      fire_and_other_property: 0.08
+      general_liability: 0.14
+      credit_and_suretyship: 0.19
+      legal_expenses: 0.083
+      assistance: 0.064
+      miscellaneous_financial_loss: 0.13
+      np_casualty_reinsurance: 0.17
+      np_marine_aviation_transport_reinsurance: 0.17
+      np_property_reinsurance: 0.17
+    source: "DR Annex II, column 'Standard deviation for gross premium risk of the segment'"
+    status: verified
+  sigma_reserve:
+    value:
+      motor_vehicle_liability: 0.09
+      other_motor: 0.08
+      marine_aviation_transport: 0.11
+      fire_and_other_property: 0.10
+      general_liability: 0.11
+      credit_and_suretyship: 0.172
+      legal_expenses: 0.055
+      assistance: 0.22
+      miscellaneous_financial_loss: 0.20
+      np_casualty_reinsurance: 0.20
+      np_marine_aviation_transport_reinsurance: 0.20
+      np_property_reinsurance: 0.20
+    source: "DR Annex II, column 'Standard deviation for reserve risk of the segment'"
+    status: verified
+  np_adjustment_factor:
+    value:
+      motor_vehicle_liability: 0.8
+      other_motor: 1.0
+      marine_aviation_transport: 1.0
+      fire_and_other_property: 0.8
+      general_liability: 0.8
+      credit_and_suretyship: 1.0
+      legal_expenses: 1.0
+      assistance: 1.0
+      miscellaneous_financial_loss: 1.0
+      np_casualty_reinsurance: 1.0
+      np_marine_aviation_transport_reinsurance: 1.0
+      np_property_reinsurance: 1.0
+    source: "DR Art. 117(3) (80 % for segments 1, 4 and 5; 100 % for all other segments)"
+    status: verified
+  segment_correlation:
+    value:
+      labels: [motor_vehicle_liability, other_motor, marine_aviation_transport, fire_and_other_property,
+               general_liability, credit_and_suretyship, legal_expenses, assistance,
+               miscellaneous_financial_loss, np_casualty_reinsurance,
+               np_marine_aviation_transport_reinsurance, np_property_reinsurance]
+      matrix:
+        - [1, 0.5, 0.5, 0.25, 0.5, 0.25, 0.5, 0.25, 0.5, 0.25, 0.25, 0.25]
+        - [0.5, 1, 0.25, 0.25, 0.25, 0.25, 0.5, 0.5, 0.5, 0.25, 0.25, 0.25]
+        - [0.5, 0.25, 1, 0.25, 0.25, 0.25, 0.25, 0.5, 0.5, 0.25, 0.5, 0.25]
+        - [0.25, 0.25, 0.25, 1, 0.25, 0.25, 0.25, 0.5, 0.5, 0.25, 0.5, 0.5]
+        - [0.5, 0.25, 0.25, 0.25, 1, 0.5, 0.5, 0.25, 0.5, 0.5, 0.25, 0.25]
+        - [0.25, 0.25, 0.25, 0.25, 0.5, 1, 0.5, 0.25, 0.5, 0.5, 0.25, 0.25]
+        - [0.5, 0.5, 0.25, 0.25, 0.5, 0.5, 1, 0.25, 0.5, 0.5, 0.25, 0.25]
+        - [0.25, 0.5, 0.5, 0.5, 0.25, 0.25, 0.25, 1, 0.5, 0.25, 0.25, 0.5]
+        - [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 1, 0.25, 0.5, 0.25]
+        - [0.25, 0.25, 0.25, 0.25, 0.5, 0.5, 0.5, 0.25, 0.25, 1, 0.25, 0.25]
+        - [0.25, 0.25, 0.5, 0.5, 0.25, 0.25, 0.25, 0.25, 0.5, 0.25, 1, 0.25]
+        - [0.25, 0.25, 0.25, 0.5, 0.25, 0.25, 0.25, 0.5, 0.25, 0.25, 0.25, 1]
+    source: "DR Annex IV (CorrS(s,t), referred to in Art. 117(1))"
+    status: verified
+  premium_reserve_within_segment_correlation:
+    value: 0.5
+    source: "DR Art. 117(2) (cross term sigma_prem V_prem sigma_res V_res has coefficient 1, i.e. correlation 0.5)"
+    status: verified
+  lapse_shock:
+    value: 0.40
+    source: "DR Art. 118(1) (discontinuance of 40 % of the policies for which discontinuance increases technical provisions)"
+    status: verified
+  catastrophe:
+    aggregation:
+      value: "SCR_nlCAT = sqrt((SCR_natCAT + SCR_npproperty)^2 + SCR_mmCAT^2 + SCR_CATother^2)"
+      source: "DR Art. 119(2)"
+      status: verified
+    natural_catastrophe_aggregation:
+      value: "SCR_natCAT = sqrt(sum_i SCR_i^2) over windstorm, earthquake, flood, hail, subsidence"
+      source: "DR Art. 120(2)"
+      status: verified
+    natural_catastrophe_other_regions_premium_factor:
+      value: {windstorm: 1.75, earthquake: 1.2, flood: 1.1, hail: 0.3}
+      source: "DR Art. 121(9), 122(6), 123(9), 124(9) (L_(peril,other) = factor x (0.5 DIV + 0.5) x P_peril; regions outside Annex XIII; gross premium)"
+      status: verified
+    premium_based_diversification:
+      value: {div_weight: 0.5, constant: 0.5}
+      source: "DR Art. 121(9), 127(2) ((0.5 x DIV + 0.5))"
+      status: verified
+    np_property_premium_factor:
+      value: 2.5
+      source: "DR Art. 127(2) (L_npproperty = 2.5 x (0.5 DIV_npproperty + 0.5) x P_property; gross premium of line of business 28)"
+      status: verified
+    man_made_aggregation:
+      value: "SCR_mmCAT = sqrt(sum_i SCR_i^2) over motor vehicle liability, marine, aviation, fire, liability, credit and suretyship"
+      source: "DR Art. 128(2)"
+      status: verified
+    liability_risk_factor:
+      value:
+        professional_malpractice: 1.00
+        employers_liability: 1.60
+        directors_and_officers: 1.60
+        other_general_liability: 1.00
+        np_reinsurance: 2.10
+      source: "DR Annex XI (risk groups 1 to 5); Art. 133(2) (L_(liability,i) = f_i x P_i, gross premium)"
+      status: verified
+    liability_correlation:
+      value:
+        labels: [professional_malpractice, employers_liability, directors_and_officers,
+                 other_general_liability, np_reinsurance]
+        matrix:
+          - [1, 0, 0.5, 0.25, 0.5]
+          - [0, 1, 0, 0.25, 0.5]
+          - [0.5, 0, 1, 0.25, 0.5]
+          - [0.25, 0.25, 0.25, 1, 0.5]
+          - [0.5, 0.5, 0.5, 0.5, 1]
+      source: "DR Annex XI, liability risk correlation coefficients; Art. 133(1)"
+      status: verified
+    credit_recession_premium_factor:
+      value: 1.00
+      source: "DR Art. 134(4) (loss of 100 % of premiums earned in the following 12 months in lines of business 9 and 21, gross)"
+      status: verified
+    credit_large_default_lgd:
+      value: 0.10
+      source: "DR Art. 134(2) (default of the two largest exposures, loss-given-default 10 % of the sum insured)"
+      status: verified
+    credit_aggregation:
+      value: "SCR_credit = sqrt(SCR_default^2 + SCR_recession^2)"
+      source: "DR Art. 134(1)"
+      status: verified
+    other_cat_risk_factor:
+      value:
+        mat_other_than_marine_aviation: 1.00
+        np_mat_other_than_marine_aviation: 2.50
+        miscellaneous_financial_loss: 0.40
+        np_casualty_other_than_general_liability: 2.50
+        np_credit_and_suretyship: 2.50
+      source: "DR Annex XII (groups 1 to 5); Art. 135 (L_other = sqrt((c1 P1 + c2 P2)^2 + (c3 P3)^2 + (c4 P4)^2 + (c5 P5)^2), gross premium)"
+      status: verified
+
+# ---------------------------------------------------------------------------------------------
+health:
+  module_correlation:
+    value:
+      labels: [nslt, slt, catastrophe]
+      matrix:
+        - [1, 0.5, 0.25]
+        - [0.5, 1, 0.25]
+        - [0.25, 0.25, 1]
+    source: "DR Art. 144(2)-(3)"
+    status: verified
+  nslt_aggregation:
+    value: "SCR_NSLTh = sqrt(SCR_(NSLTh,pr)^2 + SCR_(NSLTh,lapse)^2)"
+    source: "DR Art. 145(2)"
+    status: verified
+  premium_reserve_multiplier:
+    value: 3
+    source: "DR Art. 146 (SCR_(NSLT,pr) = 3 x sigma_NSLTh x V_NSLTh)"
+    status: verified
+  segments:
+    value:
+      labels: [medical_expense, income_protection, workers_compensation, np_health_reinsurance]
+      annex_i_lines_of_business:
+        medical_expense: [1, 13]
+        income_protection: [2, 14]
+        workers_compensation: [3, 15]
+        np_health_reinsurance: [25]
+    source: "DR Annex XIV (segments 1 to 4, in this order)"
+    status: verified
+  sigma_premium_gross:
+    value: {medical_expense: 0.05, income_protection: 0.085, workers_compensation: 0.096, np_health_reinsurance: 0.17}
+    source: "DR Annex XIV, column 'Standard deviation for gross premium risk of the segment'"
+    status: verified
+  sigma_reserve:
+    value: {medical_expense: 0.057, income_protection: 0.14, workers_compensation: 0.11, np_health_reinsurance: 0.17}
+    source: "DR Annex XIV, column 'Standard deviation for reserve risk of the segment'"
+    status: verified
+  np_adjustment_factor:
+    value: {medical_expense: 1.0, income_protection: 1.0, workers_compensation: 1.0, np_health_reinsurance: 1.0}
+    source: "DR Art. 148(3) (100 % for all segments of Annex XIV)"
+    status: verified
+  segment_correlation:
+    value:
+      labels: [medical_expense, income_protection, workers_compensation, np_health_reinsurance]
+      matrix:
+        - [1, 0.5, 0.5, 0.5]
+        - [0.5, 1, 0.5, 0.5]
+        - [0.5, 0.5, 1, 0.5]
+        - [0.5, 0.5, 0.5, 1]
+    source: "DR Annex XV (CorrHS(s,t), referred to in Art. 148(1))"
+    status: verified
+  lapse_shock:
+    value: 0.40
+    source: "DR Art. 150(1)"
+    status: verified
+  catastrophe_aggregation:
+    value: "SCR_healthCAT = sqrt(SCR_ma^2 + SCR_ac^2 + SCR_p^2) (mass accident, accident concentration, pandemic)"
+    source: "DR Art. 160(1)"
+    status: verified
+
+# ---------------------------------------------------------------------------------------------
+market:
+  correlation:
+    value:
+      labels: [interest_rate, equity, property, spread, concentration, currency]
+      matrix:
+        - [1, A, A, A, 0, 0.25]
+        - [A, 1, 0.75, 0.75, 0, 0.25]
+        - [A, 0.75, 1, 0.5, 0, 0.25]
+        - [A, 0.75, 0.5, 1, 0, 0.25]
+        - [0, 0, 0, 0, 1, 0]
+        - [0.25, 0.25, 0.25, 0.25, 0, 1]
+    source: "DR Art. 164(2)-(3)"
+    status: verified
+  correlation_parameter_a:
+    value: {interest_rate_up_scenario: 0.0, otherwise: 0.5}
+    source: "DR Art. 164(3) (A = 0 where the interest rate requirement is the one for an increase, Art. 165(1)(a); 0.5 in all other cases)"
+    status: verified
+  interest_rate:
+    rule:
+      value: "larger of the sum over currencies of the requirement for an increase and of the requirement for a decrease"
+      source: "DR Art. 165(1)"
+      status: verified
+    shock_up_by_maturity:
+      value: {1: 0.70, 2: 0.70, 3: 0.64, 4: 0.59, 5: 0.55, 6: 0.52, 7: 0.49, 8: 0.47, 9: 0.44, 10: 0.42,
+              11: 0.39, 12: 0.37, 13: 0.35, 14: 0.34, 15: 0.33, 16: 0.31, 17: 0.30, 18: 0.29, 19: 0.27,
+              20: 0.26, 90: 0.20}
+      source: "DR Art. 166(1) (relative increase of the basic risk-free rate; linear interpolation; 70 % below 1 year; 20 % above 90 years)"
+      status: verified
+    shock_up_minimum_absolute:
+      value: 0.01
+      source: "DR Art. 166(2) (increase of at least one percentage point at any maturity)"
+      status: verified
+    shock_down_by_maturity:
+      value: {1: 0.75, 2: 0.65, 3: 0.56, 4: 0.50, 5: 0.46, 6: 0.42, 7: 0.39, 8: 0.36, 9: 0.33, 10: 0.31,
+              11: 0.30, 12: 0.29, 13: 0.28, 14: 0.28, 15: 0.27, 16: 0.28, 17: 0.28, 18: 0.28, 19: 0.29,
+              20: 0.29, 90: 0.20}
+      source: "DR Art. 167(1) (relative decrease; linear interpolation; 75 % below 1 year; 20 % above 90 years)"
+      status: verified
+    shock_down_negative_rates:
+      value: 0.0
+      source: "DR Art. 167(2) (for negative basic risk-free rates the decrease is nil)"
+      status: verified
+    basic_risk_free_curve:
+      value: null
+      source: "EIOPA risk-free interest rate term structures at the valuation date (not downloaded); the model uses a flat rate from the assumptions file"
+      status: to_verify
+  equity:
+    shock:
+      value: {type1: 0.39, type2: 0.49, strategic: 0.22, long_term: 0.22,
+              qualifying_infrastructure: 0.30, qualifying_infrastructure_corporate: 0.36}
+      source: "DR Art. 169(1)-(4) (type 1: 39 % + SA; type 2: 49 % + SA; strategic participations and long-term equity: 22 %; infrastructure 30 % + 77 % SA; infrastructure corporate 36 % + 92 % SA)"
+      status: verified
+    symmetric_adjustment_weight:
+      value: {type1: 1.0, type2: 1.0, strategic: 0.0, long_term: 0.0,
+              qualifying_infrastructure: 0.77, qualifying_infrastructure_corporate: 0.92}
+      source: "DR Art. 169(1)-(4)"
+      status: verified
+    type1_other_correlation:
+      value: 0.75
+      source: "DR Art. 168(4) (SCR_equity = sqrt(SCR_equ1^2 + 2 x 0.75 x SCR_equ1 x (SCR_equ2 + SCR_quinf + SCR_quinfc) + (SCR_equ2 + SCR_quinf + SCR_quinfc)^2))"
+      status: verified
+    symmetric_adjustment_formula:
+      value: {scale: 0.5, offset: 0.08, floor: -0.10, cap: 0.10}
+      source: "DR Art. 172(2) (SA = 1/2 x ((CI - AI)/AI - 8 %)) and Art. 172(4) (not lower than -10 % or higher than 10 %)"
+      status: verified
+    symmetric_adjustment_at_valuation_date:
+      value: null
+      source: "EIOPA monthly symmetric adjustment publication (not downloaded); the adjustment is an input from the assumptions file"
+      status: to_verify
+  property:
+    shock:
+      value: 0.25
+      source: "DR Art. 174"
+      status: verified
+  spread:
+    aggregation:
+      value: "SCR_spread = SCR_bonds + SCR_securitisation + SCR_cd"
+      source: "DR Art. 175"
+      status: verified
+    duration_floor_years:
+      value: 1.0
+      source: "DR Art. 176(2) and Art. 178(2)"
+      status: verified
+    bonds_rated:
+      value:
+        band_lower_bounds: [0, 5, 10, 15, 20]
+        a:
+          0: [0.0, 0.045, 0.070, 0.095, 0.120]
+          1: [0.0, 0.055, 0.085, 0.110, 0.135]
+          2: [0.0, 0.070, 0.105, 0.130, 0.155]
+          3: [0.0, 0.125, 0.200, 0.250, 0.300]
+          4: [0.0, 0.225, 0.350, 0.440, 0.466]
+          5: [0.0, 0.375, 0.585, 0.610, 0.635]
+          6: [0.0, 0.375, 0.585, 0.610, 0.635]
+        b:
+          0: [0.009, 0.005, 0.005, 0.005, 0.005]
+          1: [0.011, 0.006, 0.005, 0.005, 0.005]
+          2: [0.014, 0.007, 0.005, 0.005, 0.005]
+          3: [0.025, 0.015, 0.010, 0.010, 0.005]
+          4: [0.045, 0.025, 0.018, 0.005, 0.005]
+          5: [0.075, 0.042, 0.005, 0.005, 0.005]
+          6: [0.075, 0.042, 0.005, 0.005, 0.005]
+      source: "DR Art. 176(3) (stress = a + b x (dur - band lower bound), capped at 1 above 20 years; columns 'credit quality step 5 and 6' entered for both steps)"
+      status: verified
+      note: "Credit quality step 4, more than 20 years: a = 46.6 % as printed in Art. 176(3) (the government table in Art. 180(3) prints 46.5 %)."
+    bonds_unrated:
+      value:
+        band_lower_bounds: [0, 5, 10, 20]
+        a: [0.0, 0.15, 0.235, 0.355]
+        b: [0.03, 0.017, 0.012, 0.005]
+      source: "DR Art. 176(4) (no ECAI assessment, no collateral)"
+      status: verified
+    government_eea_domestic_currency:
+      value: 0.0
+      source: "DR Art. 180(2) (ECB, Member States' central governments and central banks in domestic currency, multilateral development banks, international organisations: 0 %)"
+      status: verified
+    government_other:
+      value:
+        band_lower_bounds: [0, 5, 10, 15, 20]
+        a:
+          0: [0.0, 0.0, 0.0, 0.0, 0.0]
+          1: [0.0, 0.0, 0.0, 0.0, 0.0]
+          2: [0.0, 0.055, 0.084, 0.109, 0.134]
+          3: [0.0, 0.070, 0.105, 0.130, 0.155]
+          4: [0.0, 0.125, 0.200, 0.250, 0.300]
+          5: [0.0, 0.225, 0.350, 0.440, 0.465]
+          6: [0.0, 0.225, 0.350, 0.440, 0.465]
+        b:
+          0: [0.0, 0.0, 0.0, 0.0, 0.0]
+          1: [0.0, 0.0, 0.0, 0.0, 0.0]
+          2: [0.011, 0.006, 0.005, 0.005, 0.005]
+          3: [0.014, 0.007, 0.005, 0.005, 0.005]
+          4: [0.025, 0.015, 0.010, 0.010, 0.005]
+          5: [0.045, 0.025, 0.018, 0.005, 0.005]
+          6: [0.045, 0.025, 0.018, 0.005, 0.005]
+      source: "DR Art. 180(3) (central governments and central banks other than Member States', domestic currency; columns '0 and 1' and '5 and 6' entered for both steps)"
+      status: verified
+    covered_bonds:
+      value:
+        band_lower_bounds: [0, 5]
+        a: {0: [0.0, 0.035], 1: [0.0, 0.045]}
+        b: {0: [0.007, 0.005], 1: [0.009, 0.005]}
+      source: "DR Art. 180(1) (covered bonds of credit quality step 0 or 1; above 5 years min(a + 0.5 % x (dur - 5); 1))"
+      status: verified
+    securitisation_senior_sts:
+      value:
+        band_lower_bounds: [0, 5, 10, 15, 20]
+        a:
+          0: [0.0, 0.050, 0.080, 0.110, 0.140]
+          1: [0.0, 0.060, 0.095, 0.120, 0.145]
+          2: [0.0, 0.080, 0.120, 0.150, 0.180]
+          3: [0.0, 0.140, 0.225, 0.280, 0.335]
+          4: [0.0, 0.280, 0.435, 0.545, 0.575]
+          5: [0.0, 0.470, 0.735, 0.765, 0.795]
+          6: [0.0, 0.470, 0.735, 0.765, 0.795]
+        b:
+          0: [0.010, 0.006, 0.006, 0.006, 0.006]
+          1: [0.012, 0.007, 0.005, 0.005, 0.005]
+          2: [0.016, 0.008, 0.006, 0.006, 0.006]
+          3: [0.028, 0.017, 0.011, 0.011, 0.006]
+          4: [0.056, 0.031, 0.022, 0.006, 0.006]
+          5: [0.094, 0.053, 0.006, 0.006, 0.006]
+          6: [0.094, 0.053, 0.006, 0.006, 0.006]
+      source: "DR Art. 178(3) (senior STS securitisation positions with an ECAI assessment)"
+      status: verified
+    securitisation_non_senior_sts:
+      value:
+        band_lower_bounds: [0, 5, 10, 15, 20]
+        a:
+          0: [0.0, 0.140, 0.220, 0.300, 0.380]
+          1: [0.0, 0.170, 0.265, 0.340, 0.415]
+          2: [0.0, 0.230, 0.345, 0.425, 0.505]
+          3: [0.0, 0.395, 0.630, 0.790, 0.950]
+          4: [0.0, 0.790, 1.000, 1.000, 1.000]
+          5: [0.0, 1.000, 1.000, 1.000, 1.000]
+          6: [0.0, 1.000, 1.000, 1.000, 1.000]
+        b:
+          0: [0.028, 0.016, 0.016, 0.016, 0.016]
+          1: [0.034, 0.019, 0.015, 0.015, 0.015]
+          2: [0.046, 0.023, 0.016, 0.016, 0.016]
+          3: [0.079, 0.047, 0.032, 0.032, 0.016]
+          4: [0.158, 0.088, 0.0, 0.0, 0.0]
+          5: [0.267, 0.0, 0.0, 0.0, 0.0]
+          6: [0.267, 0.0, 0.0, 0.0, 0.0]
+      source: "DR Art. 178(4) (non-senior STS securitisation positions with an ECAI assessment)"
+      status: verified
+    securitisation_other_b:
+      value: {0: 0.125, 1: 0.134, 2: 0.166, 3: 0.197, 4: 0.82, 5: 1.0, 6: 1.0}
+      source: "DR Art. 178(8) (securitisation positions not covered by paragraphs 3 to 7, with an ECAI assessment: stress = min(b x dur; 1))"
+      status: verified
+    securitisation_unrated_other:
+      value: 1.0
+      source: "DR Art. 178(9) (positions not covered by paragraphs 3 to 8: 100 %)"
+      status: verified
+  currency:
+    shock:
+      value: 0.25
+      source: "DR Art. 188(2)-(4) (larger of a 25 % increase and a 25 % decrease of each foreign currency against the local currency; sum over currencies, Art. 188(1))"
+      status: verified
+  concentration:
+    aggregation:
+      value: "SCR_conc = sqrt(sum_i Conc_i^2); Conc_i = XS_i x g_i; XS_i = max(0; E_i - CT_i x Assets)"
+      source: "DR Art. 183(1)-(2), Art. 184(1)"
+      status: verified
+    relative_excess_exposure_threshold:
+      value: {0: 0.03, 1: 0.03, 2: 0.03, 3: 0.015, 4: 0.015, 5: 0.015, 6: 0.015}
+      source: "DR Art. 185 (by weighted average credit quality step)"
+      status: verified
+    risk_factor:
+      value: {0: 0.12, 1: 0.12, 2: 0.21, 3: 0.27, 4: 0.73, 5: 0.73, 6: 0.73}
+      source: "DR Art. 186(1)"
+      status: verified
+    unrated_default_credit_quality_step:
+      value: 5
+      source: "DR Art. 182(11) (exposures without an assigned step: credit quality step 5; 3.82 for unrated credit institutions and equivalent third-country insurers, Art. 182(9)-(10))"
+      status: verified
+
+# ---------------------------------------------------------------------------------------------
+counterparty_default:
+  aggregation:
+    value: {cross_term_coefficient: 1.5}
+    source: "DR Art. 189(1) (SCR_def = sqrt(SCR_def,1^2 + 1.5 x SCR_def,1 x SCR_def,2 + SCR_def,2^2))"
+    status: verified
+  probability_of_default_by_cqs:
+    value: {0: 0.00002, 1: 0.0001, 2: 0.0005, 3: 0.0024, 4: 0.012, 5: 0.042, 6: 0.042}
+    source: "DR Art. 199(2)"
+    status: verified
+  probability_of_default_unrated:
+    value:
+      credit_institution: 0.005
+      equivalent_third_country_insurer: 0.005
+      other: 0.042
+    source: "DR Art. 199(7), 199(6), 199(9)"
+    status: verified
+  probability_of_default_unrated_insurer_by_solvency_ratio:
+    value: {1.96: 0.0001, 1.75: 0.0005, 1.50: 0.001, 1.25: 0.002, 1.22: 0.0024, 1.00: 0.005, 0.95: 0.012, 0.75: 0.042}
+    source: "DR Art. 199(3) (unrated EEA (re)insurer meeting its MCR; linear interpolation)"
+    status: verified
+  type1:
+    thresholds_and_multipliers:
+      value: {low_threshold: 0.07, low_multiplier: 3, high_threshold: 0.20, high_multiplier: 5}
+      source: "DR Art. 200(1)-(3) (3 sigma if sigma <= 7 % of total LGD; 5 sigma if <= 20 %; otherwise total LGD)"
+      status: verified
+    variance:
+      value: {inter_denominator_factor: 1.25, intra_numerator_factor: 1.5, intra_denominator_constant: 2.5}
+      source: "DR Art. 201(2)-(3) (V_inter = sum_(j,k) PD_k(1-PD_k)PD_j(1-PD_j)/(1.25(PD_k+PD_j) - PD_k PD_j) TLGD_j TLGD_k; V_intra = sum_j 1.5 PD_j(1-PD_j)/(2.5 - PD_j) sum_(PD_j) LGD_i^2)"
+      status: verified
+    lgd_reinsurance:
+      value: {recovery_complement: 0.50, risk_mitigation_weight: 0.50, heavily_collateralised_counterparty: 0.90}
+      source: "DR Art. 192(2) (LGD = max[50 % x (Recoverables + 50 % x RM_re) - F x Collateral; 0]; 90 % instead of 50 % where 60 % or more of the counterparty's assets are subject to collateral arrangements)"
+      status: verified
+    lgd_collateral_factor:
+      value: {insolvency_share_ignores_collateral: 1.0, otherwise: 0.5}
+      source: "DR Art. 197(7) (factor F)"
+      status: verified
+    lgd_derivative:
+      value: {recovery_complement: 0.90, risk_mitigation_weight: 0.50}
+      source: "DR Art. 192(3b) (LGD = max(90 % x (Derivative + 50 % x RM_fin) - 50 % x F''' x Value; 0))"
+      status: verified
+    lgd_cash_at_bank:
+      value: 1.0
+      source: "DR Art. 192(6) (loss-given-default equal to the value of the exposure)"
+      status: verified
+  type2:
+    factors:
+      value: {receivables_from_intermediaries_due_more_than_3_months: 0.90, other: 0.15}
+      source: "DR Art. 202"
+      status: verified
+
+# ---------------------------------------------------------------------------------------------
+operational:
+  bscr_cap:
+    value: 0.30
+    source: "DR Art. 204(1) (SCR_Operational = min(0.3 x BSCR; Op) + 0.25 x Exp_ul); Directive Art. 107(3)"
+    status: verified
+  unit_linked_expense_factor:
+    value: 0.25
+    source: "DR Art. 204(1)"
+    status: verified
+  premium_factors:
+    value: {life: 0.04, non_life: 0.03, growth_threshold: 1.2}
+    source: "DR Art. 204(3) (gross earned premiums of the last 12 months; growth terms above 1.2 x the premiums of the 12 months before)"
+    status: verified
+  provision_factors:
+    value: {life: 0.0045, non_life: 0.03}
+    source: "DR Art. 204(4) (technical provisions without risk margin, gross of reinsurance)"
+    status: verified
+  basic_requirement:
+    value: "Op = max(Op_premiums; Op_provisions)"
+    source: "DR Art. 204(2)"
+    status: verified
+
+# ---------------------------------------------------------------------------------------------
+loss_absorbing_capacity:
+  deferred_taxes:
+    value: "change in the value of deferred taxes after an instantaneous loss of BSCR + Adj_TP + SCR_operational; nil if positive; an increase in deferred tax assets needs evidence of future taxable profit"
+    source: "DR Art. 207(1), (2a), (4)"
+    status: verified
+  technical_provisions:
+    value: "Adj_TP = -max(min(BSCR - nBSCR; FDB); 0) (zero for business without future discretionary benefits)"
+    source: "DR Art. 206(1)"
+    status: verified

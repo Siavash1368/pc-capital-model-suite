@@ -59,6 +59,31 @@ def acquisition(inp: CompanyInputs, premium_by_book: dict, reserve_by_book: dict
     return out
 
 
+def growth(inp: CompanyInputs, book: str, pct: float, reserve_build: float = 0.6, **_) -> CompanyInputs:
+    """Organic growth of one book: premium up by pct; reserves of the book up by
+    reserve_build x pct (reserves build more slowly than premium)."""
+    out = inp.copy()
+    out.premium_by_book[book] *= 1 + pct
+    out.reserve_by_book[book] *= 1 + pct * reserve_build
+    return out
+
+
+def capital_issuance(inp: CompanyInputs, amount: float, eligible_share: float = 1.0, **_) -> CompanyInputs:
+    """Debt or hybrid issuance: available capital rises by the eligible share of
+    the proceeds. Tiering limits and rating-agency hybrid limits are not modelled;
+    eligible_share is the user's estimate of the capital credit."""
+    out = inp.copy()
+    out.available_capital += amount * eligible_share
+    return out
+
+
+def preference_share_redemption(inp: CompanyInputs, amount: float, **_) -> CompanyInputs:
+    """Capital restructuring: redemption of preference shares for cash."""
+    out = inp.copy()
+    out.available_capital -= amount
+    return out
+
+
 def evaluate(inp: CompanyInputs, after: CompanyInputs, label: str) -> dict:
     b, a = bscr.compute(inp), bscr.compute(after)
     d_ecr, d_av = a.required - b.required, a.available - b.available

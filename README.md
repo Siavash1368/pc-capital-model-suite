@@ -1,176 +1,174 @@
 # pc-capital-model-suite
 
 A P&C (re)insurance capital model on public data. The reference company is a stylised Bermuda
-specialty (re)insurer built from SiriusPoint Ltd.'s public disclosures.
-
-**What this is.** Reserve risk from NAIC Schedule P triangles with a back-test, a Bermuda BSCR / ECR
-calculation from the published BMA formula, a reconciliation of that calculation to the group ECR the
-company discloses, and the analysis a capital team runs on top: year-on-year driver attribution, stress
-tests, capital actions (loss portfolio transfer, quota share, dividend, acquisition) and a three-year
-projection.
+specialty (re)insurer built from SiriusPoint Ltd.'s public disclosures. One set of inputs drives
+five capital frameworks, an internal economic capital model, and the analysis a capital team runs
+on top: reconciliation to disclosed figures, driver attribution, stress tests, capital actions and
+a three-year projection. Outputs include an Excel workbook, a Streamlit dashboard, Power BI-ready
+tables and a board-style deck.
 
 **What this is not.** Built from public data and published methodologies. It is not SiriusPoint's
-internal model, it does not use any non-public information, and it will not match the company's
-regulatory filing. Every framework parameter carries its source document, page and a status
-(`verified` or `to_verify`); every input the company does not disclose is an assumption listed in
-[`config/assumptions.yaml`](config/assumptions.yaml) with its rationale.
+internal model, uses no non-public information, and will not match the company's filings. It does
+not replicate any rating agency's proprietary model. Every framework parameter carries its source
+and a status (`verified`, `approximated` or `to_verify`); every input the company does not disclose
+is an assumption with a rationale (`docs/assumptions_register.md`).
 
 ## Status
 
-| Component | State |
-|---|---|
-| Schedule P data pipeline (12 files, manifest, data tests) | Built |
-| Reserve risk: chain-ladder, Mack, ODP bootstrap, one-year view, back-test | Built |
-| Premium risk (loss-ratio volatility), catastrophe event set | Built |
-| Bermuda BSCR / ECR calculator and reconciliation | Built |
-| Attribution, stress tests, capital actions, three-year projection | Built |
-| Solvency II SCR (with reconciliation to the Swedish entity's SFCR) | In progress: SFCR figures extracted, calculator not written |
-| US RBC, AM Best BCAR, S&P capital adequacy | Not built yet |
-| Economic capital model, Excel front end, dashboard, board deck | Not built yet |
+| Component | State | How far it is verified |
+|---|---|---|
+| Schedule P reserve and premium risk, back-test | Built, tested | Mack (1993) and `chainladder` reproduced |
+| Bermuda BSCR / ECR (group) | Built, tested | 109 parameters verified; factor tables identical to the rules as made (BR 17/2024, BR 20/2024) |
+| Solvency II SCR: Swedish entity and a group lens | Built, tested | 82 of 84 parameters verified against EUR-Lex texts |
+| US NAIC P&C RBC: constructed US legal entity | Built, tested | 86 of 90 parameters verified against the 2022 NAIC instructions |
+| AM Best BCAR | Built, tested; approximation | 47 parameters verified from public AM Best criteria; company-specific factors not public |
+| S&P capital adequacy | Built, tested; **public-data proxy** | **No S&P parameter verified** (criteria not accessible) |
+| Internal economic capital model (Monte Carlo, copulas, Euler) | Built, tested | Convergence and allocation identities tested |
+| Integrated stresses, actions, attribution, projection, binding constraint | Built, tested | |
+| Excel workbook and VBA module | Built | Workbook recalculated in Excel and compared with Python; **VBA not executed** (`docs/excel_notes.md`) |
+| Streamlit dashboard | Built, tested headlessly and run live | |
+| Power BI star schema and DAX measures | Built, tested | DAX references checked; **no .pbix** (Power BI Desktop not available) |
+| Board-style deck (`reports/capital_deck.pptx`) | Built, tested | |
 
-## Headline results
+## Headline results, year-end 2025 (USD m)
 
-### 1. BSCR reconciliation to the disclosed group figures (USD m)
-
-| Year-end | Available capital (disclosed) | Model ECR | Disclosed ECR | Gap | Model ratio | Disclosed ratio |
+| Framework | Scope | Required | Available | Metric | Threshold used | Headroom over threshold |
 |---|---|---|---|---|---|---|
-| 2025 | 3,419.3 | 1,474.5 | 1,336.6 | +10.3% | 232% | 256% |
-| 2024 | 2,835.8 | 1,335.1 | 1,243.7 | +7.3% | 212% | 228% |
+| BSCR | group | 1,474.5 | 3,419.3 | ratio 232% | 120% of ECR | 1,650 (48% of available) |
+| Solvency II | group, **hypothetical lens** | 2,896.2 | 3,419.3 | ratio 118% | 100% of SCR | 523 (15%) |
+| US RBC | US legal entity, constructed | 226.3 (ACL) | 777.8 | TAC/ACL 344% | 200% of ACL | 325 (42%) |
+| AM Best BCAR | group, approximation | 1,538.6 (NRC 99.6) | 2,706.7 | BCAR 43.2, "Strongest" | BCAR 25 at 99.6 | 655 (24%) |
+| S&P proxy | group, public-data proxy | 1,752.7 (99.99%) | 2,349.7 | 99.99% level met | 99.95% (illustrative) | 916 (39%) |
 
-The model ECR is 7-10% above the filed figure in both years and moves in the same direction
-(+10.4% modelled against +7.5% disclosed). The gap is reported as one unexplained line and is not
-tuned away. The main known differences: the split of premium and reserves across the 24 BSCR lines
-is assumed, no geographic diversification credit is taken, and the catastrophe charge comes from a
-synthetic event set. Disclosed figures: Group Financial Condition Report 2025, p.5.
+**Binding constraint: the rating-agency view (BCAR).** Among frameworks that apply to the company,
+BCAR has the least headroom relative to available capital, in the base case and under every stress.
+The group is not subject to Solvency II; that view is shown for comparison only.
 
-Model BSCR by module, year-end 2025: reserve 924.9, premium 606.3, catastrophe 230.5, credit 144.8,
-equity 116.2, interest rate 105.2, currency 93.3, fixed income 77.2, operational 70.2. Stand-alone
-sum 2,368.7, diversification -894.2, BSCR 1,474.5.
+Economic capital (internal model, 200,000 paths): 1,373 at 99% TVaR, the BSCR's calibration measure
+(model BSCR 1,474); 1,318 at 99.5% VaR. Diversification benefit 41%. A Student-t copula raises the
+99% TVaR by 16%.
 
-![BSCR by module](reports/bscr_modules.png)
+## Reconciliation to disclosed figures
 
-### 2. What moved the ratio, year-end 2024 to 2025
+| Test | Model | Disclosed | Gap |
+|---|---|---|---|
+| Group ECR, YE2025 (Group FCR) | 1,474.5 | 1,336.6 | +10.3% |
+| Group ECR, YE2024 | 1,335.1 | 1,243.7 | +7.3% |
+| Swedish entity Solvency II SCR, YE2025 (SFCR, SEK thousands) | 4,816,194 | 4,237,264 | +13.7% |
+| SiriusPoint America ACL, YE2025 (10-K) | 226.3 | 263.4 | -14.1% |
+| SiriusPoint America ACL, YE2024 | 193.4 | 192.0 | +0.7% |
+| BCAR assessment, YE2025 (AM Best release, 16 Apr 2026) | Strongest | Strongest | category only |
 
-Model ratio 212% to 232% (+19.5 points). Shapley attribution, in points: available capital +41.6,
-premium volume -10.6, reserve volume -10.8, reinsurance and receivables -1.7, catastrophe exposure
-+1.2, investments -0.2. Growth in the business used about half of the capital that was added.
+Nothing is tuned to close a gap. The BSCR gap was investigated by changing one assumption at a
+time: several single undisclosed inputs move the ECR by as much as the whole gap, in both
+directions (a geographic diversification credit alone: -178). See `docs/validation.md`.
 
-![Ratio waterfall](reports/ratio_waterfall.png)
+## Stress resilience (headroom over each threshold, USD m)
 
-### 3. Stress tests, year-end 2025 (model ratio, base 232%)
-
-| Stress | Available | ECR | Ratio | Change |
-|---|---|---|---|---|
-| 1-in-250 annual catastrophe loss | 3,131 | 1,540 | 203% | -29 pts |
-| Reserves +10% | 3,136 | 1,556 | 202% | -30 pts |
-| Credit spreads +200 bp | 3,180 | 1,472 | 216% | -16 pts |
-| Equities and funds -30% | 3,339 | 1,466 | 228% | -4 pts |
-| Rates +100 bp / -100 bp | 3,367 / 3,472 | 1,447 / 1,502 | 233% / 231% | +1 / -1 pt |
-| Reinsurers rated A and below, two classes down | 3,419 | 1,510 | 226% | -6 pts |
-| Combined: catastrophe + spreads + reserves | 2,580 | 1,628 | 158% | -73 pts |
-
-The combined scenario stays above the BMA target capital level of 120% of ECR.
-
-![Stress ratios](reports/stress_ratios.png)
-
-### 4. Capital actions (illustrative terms, see `config/scenarios.yaml`)
-
-| Action | Change in ECR | Change in available | Ratio after | Capital released at the base ratio |
-|---|---|---|---|---|
-| Loss portfolio transfer of the run-off reserves (446 of best-estimate reserves) | -134.5 | -19.0 | 254% | 293 |
-| 20% quota share of casualty reinsurance | -24.3 | 0 | 236% | 56 |
-| Dividend or buyback of 200 | 0 | -200 | 218% | -200 |
-| Acquisition of a casualty book (premium 200, reserves 300) | +144.5 | -60 | 208% | -395 |
-
-The modelled transfer removes 159.8 of stand-alone reserve charge and adds 2.1 of counterparty
-credit charge. For comparison, the company said in its third-quarter 2026 release that its
-announced transfer of run-off reserves is "expected to unlock over $200 million of capital"; the
-terms assumed here are mine, not the transaction's.
-
-### 5. Reserve back-test on Schedule P (490 company triangles)
-
-Chain-ladder with Mack standard errors is fitted on the upper paid triangle and compared with the
-actual paid run-off to development lag 10 in the lower triangle.
-
-| Line | Companies | Inside Mack 95% interval | Aggregate error (actual / predicted - 1) | Industry CoV, ultimate | Industry CoV, one-year |
+| Scenario | BSCR | US RBC | BCAR | S&P proxy | Solvency II lens |
 |---|---|---|---|---|---|
-| Commercial auto | 119 | 84% | -0.1% | 5.3% | 3.9% |
-| Other liability | 154 | 73% | -12.2% | 6.6% | 5.0% |
-| Private passenger auto | 134 | 74% | -11.5% | 4.9% | 4.5% |
-| Workers' compensation | 58 | 60% | -11.0% | 3.8% | 3.1% |
-| Medical malpractice | 18 | 67% | -23.8% | 10.6% | 8.3% |
-| Products liability | 7 | 71% | -55.6% | 29.4% | 23.1% |
+| Base | 1,650 | 325 | 655 | 916 | 523 |
+| 1-in-250 catastrophe year | 1,283 | 230 | 354 | 599 | 157 |
+| Reserves +10% | 1,269 | 224 | 286 | 584 | 174 |
+| Spreads +200 bp | 1,413 | 271 | 416 | 678 | 340 |
+| Combined: catastrophe + spreads + reserves | 627 | 64 | **-286** | **-3** | **-418** |
 
-The Mack 95% interval covers well under 95% of companies in every line, and paid chain-ladder
-over-predicted the run-off in five of six lines. A reserve risk model calibrated only on triangle
-variability understates the error actually observed. Products liability and medical malpractice
-have too few companies to rely on.
+In the combined scenario the BSCR stays above the BMA target capital level (ratio 158%) and the US
+entity stays above the company action level, but the BCAR falls to 13.9 at 99.6, below the 25 that
+"Strongest" needs.
 
-![Reserve back-test](reports/reserve_backtest.png)
+## Capital actions (change in each framework's metric)
 
-### 6. Three-year projection
+| Action (terms) | BSCR ratio | US RBC % | BCAR | S&P proxy % |
+|---|---|---|---|---|
+| Loss portfolio transfer of run-off reserves (hypothetical) | +21.9 pts | +54.7 | +4.0 | +6.3 |
+| 20% quota share of casualty reinsurance (hypothetical) | +3.9 | +1.0 | +0.8 | +3.6 |
+| Debt or hybrid issuance of 300 (hypothetical) | +20.3 | +30.2 | +5.7 | +20.9 |
+| Dividend or buyback of 200 (hypothetical) | -13.6 | -20.1 | -4.5 | -13.9 |
+| Redemption of 200 of preference shares (disclosed 2026 event) | -13.6 | -20.1 | -4.5 | -13.9 |
+| 25% growth in accident and health (hypothetical) | -2.5 | -4.4 | -1.5 | -4.8 |
+| Acquisition of a casualty book (hypothetical) | -24.4 | -37.1 | -6.1 | -16.5 |
 
-Model ratio after three years: base plan 252%, higher-growth plan 244%, low-growth and
-weak-underwriting plan 247%. Growth consumes capital faster than weaker earnings do in these plans.
+For comparison only: the company said its announced loss portfolio transfer of substantially all
+remaining run-off reserves "is expected to unlock over $200 million of capital" (third-quarter 2026
+release). The model's transfer uses assumed terms and releases 293 at the base BSCR ratio.
+
+## Reserve back-test
+
+On 490 Schedule P company triangles the Mack 95% interval covers 76% of outcomes. The shortfall is
+dispersion, not bias: actual errors are 2.4 times wider than Mack's standard error implies, and the
+ratio grows with company size (1.6 for the smallest third, 3.1 for the largest), the signature of
+calendar-year effects the chain-ladder does not model. The economic capital model scales the
+Schedule P volatilities by this factor. See `docs/validation.md`, section 3.
 
 ## How to run
 
 ```
-pip install -e ".[dev]"
-python -m pccap fetch       # downloads public sources, writes data/raw/MANIFEST.csv
-python -m pccap run-all     # reserve study, BSCR, reconciliation, analysis, parameter audit
+pip install -e ".[dev,app]"
+python -m pccap fetch        # downloads public sources; writes data/raw/MANIFEST.csv
+python -m pccap run-all      # every analysis, workbook, deck, exports and registers
 pytest -q
+streamlit run app.py         # dashboard
 ```
 
-Outputs are written to `reports/` (CSV tables and charts) and `data/processed/`. All random draws
-are seeded. `run-all` stops if a headline result uses a parameter still marked `to_verify`
-(`--allow-draft` overrides).
+Outputs: `reports/` (tables, charts, `capital_deck.pptx`), `excel/CapitalModel.xlsx` and
+`excel/CapitalModel.bas`, `exports/` (Power BI star schema), `docs/assumptions_register.md`,
+`docs/parameter_audit.md`. All random draws are seeded. `run-all` stops if the BSCR headline uses a
+parameter still marked `to_verify` (`--allow-draft` overrides).
 
-## Methods in brief
+## Documentation
 
-- **Reserve risk.** Volume-weighted chain-ladder; Mack (1993) standard errors; England and Verrall
-  ODP bootstrap (10,000 simulations); Merz and Wuthrich (2008) one-year claims development result.
-  Checked against Mack's published results, the `chainladder` package and a simulation.
-- **Catastrophe.** Poisson frequency and lognormal severity per zone, solved in closed form to pass
-  through the disclosed 1-in-100 and 1-in-250 occurrence losses; 200,000 simulated years. A synthetic
-  event set, not a vendor catastrophe model.
-- **BSCR.** Premium and reserve charges by statutory line with the line correlation matrix,
-  natural catastrophe charge from the 99% TVaR aggregate net loss, market and credit modules,
-  operational risk, ECR = max(MSM, BSCR). Formulas: BMA 2024 year-end handbook, Part D. Factors:
-  Schedule I of the Insurance Group Solvency Requirement Amendment Rules 2024.
-- **Attribution.** One-at-a-time replacement of driver groups and an order-independent Shapley version.
-
-Details: [`docs/methodology.md`](docs/methodology.md), [`docs/bscr_formula_notes.md`](docs/bscr_formula_notes.md),
-[`docs/data_sources.md`](docs/data_sources.md), [`docs/limitations.md`](docs/limitations.md).
+| Document | Content |
+|---|---|
+| `docs/methodology.md` | Methods for every engine, framework and analysis |
+| `docs/validation.md` | Every check, what it was checked against, and what it found |
+| `docs/limitations.md` | Limitations register |
+| `docs/data_sources.md` | Every source document and data set, with retrieval notes |
+| `docs/assumptions_register.md`, `docs/parameter_audit.md` | Generated registers |
+| `docs/*_formula_notes.md` | Framework formulas with page or article references |
+| `docs/bscr_source_verification.md` | BMA factor tables against the rules as made |
+| `docs/excel_notes.md`, `powerbi/README.md`, `docs/powerbi_measures.dax` | Workbook, Power BI |
 
 ## Validation
 
-59 automated tests: published Mack results, hand-calculated BSCR cases, correlation matrices
-symmetric and positive semidefinite, every parameter with a source and status, inputs tied to
-disclosed totals, stress monotonicity, attribution summing to the total change, data checks on the
-Schedule P files. Parameter audit: 108 verified, 2 to verify (neither is used in the results).
+257 automated tests (all passing locally; in continuous integration the 27 Schedule P file tests skip because raw downloads are not committed): published reserving results, hand-calculated
+framework cases, AM Best's own worked BCAR example, correlation matrices, parameter source and
+status on every leaf, inputs tied to disclosed totals, stress monotonicity, attribution identities,
+Monte Carlo convergence and Euler allocation, Excel against Python, export integrity, dashboard
+rendering, deck content. Parameter audit:
 
-## Limitations (short list; full register in `docs/limitations.md`)
+| Framework file | Verified | Approximated | To verify |
+|---|---|---|---|
+| BSCR | 109 | 0 | 2 (neither used) |
+| Solvency II | 82 | 0 | 2 (EIOPA curve and symmetric adjustment; not used) |
+| US RBC | 86 | 0 | 4 (one used: letter rating to NAIC designation mapping) |
+| AM Best BCAR | 47 | 2 | 12 (not used) |
+| S&P proxy | 0 | 18 | 9 |
 
-1. The line-of-business split, currency positions, operational risk percentage and several
-   investment details are assumptions.
-2. The catastrophe charge rests on two disclosed points for four zones plus a judgemental load.
-3. Concentration risk and man-made catastrophe risk are not modelled.
-4. The BSCR factor tables were read from BMA rules documents watermarked as drafts.
-5. Schedule P covers US primary lines for accident years 1988-2007; property, accident and health
-   and reinsurance business are not in it.
+## Main limitations
+
+1. Undisclosed inputs (line-of-business split, currency positions, operational risk score,
+   investment detail) are assumptions; they move results by as much as the reconciliation gaps.
+2. The catastrophe charge rests on a synthetic event set fitted to two disclosed points for four
+   zones, plus a judgemental load for other zones.
+3. The US RBC entity is constructed from assumptions; the Solvency II group view is hypothetical.
+4. BCAR company-specific factors are not public; the S&P module is a proxy with nothing verified.
+5. Schedule P covers US primary lines for accident years 1988-2007 only.
+
+Full register: `docs/limitations.md`.
 
 ## Repository map
 
 ```
-config/      reference_company.yaml (disclosures with page references), assumptions.yaml,
-             scenarios.yaml, frameworks/bscr.yaml (parameters with source and status)
-pccap/io/    download manifest, source catalogue, Schedule P loader
-pccap/engines/     reserve, premium, cat, aggregation
-pccap/frameworks/  bscr
-pccap/analysis/    reserve_study, reconcile, attribution, stress, actions, projection
-pccap/report/      charts
-docs/        methodology, BSCR formula notes, data sources, limitations, extraction notes
-reports/     generated tables and charts
-tests/
+config/            reference_company.yaml (disclosures with page references); assumptions*.yaml;
+                   scenarios.yaml; frameworks/*.yaml (parameters with source and status)
+pccap/io/          download manifest, source catalogue, Schedule P loader
+pccap/engines/     reserve, premium, cat, aggregation, economic_capital
+pccap/frameworks/  bscr, solvency2, naic_rbc, bcar, sp
+pccap/analysis/    reserve_study, undercoverage, reconcile, gap, attribution, stress, actions,
+                   projection, economic, integrated
+pccap/report/      charts, excel, deck, exports, registers
+app.py             Streamlit dashboard
+excel/             CapitalModel.xlsx, CapitalModel.bas
+docs/  reports/  exports/  powerbi/  scripts/  tests/
 ```

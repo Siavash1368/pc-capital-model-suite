@@ -24,7 +24,9 @@ DRIVERS = {
     "reinsurance_and_receivables": ["reinsurance_net", "largest_reinsurer_share", "receivables_due",
                                     "receivables_deferred"],
     "other": ["prior_ecr_over_liabilities", "non_usd_liabilities", "disclosed_msm"],
-    "available_capital": ["available_capital"],
+    # year and gaap travel with available capital: some frameworks build their own
+    # available capital from the year's reported equity
+    "available_capital": ["available_capital", "year", "gaap"],
 }
 
 
@@ -36,14 +38,16 @@ def _state(opening: CompanyInputs, closing: CompanyInputs, switched: frozenset) 
     return out
 
 
-def attribute(opening: CompanyInputs, closing: CompanyInputs) -> pd.DataFrame:
+def attribute(opening: CompanyInputs, closing: CompanyInputs, compute=None) -> pd.DataFrame:
+    """compute: framework calculator returning a CapitalResult (default: BSCR)."""
+    compute = compute or bscr.compute
     names = list(DRIVERS)
     n = len(names)
     cache: dict[frozenset, tuple[float, float]] = {}
 
     def value(s: frozenset) -> tuple[float, float]:
         if s not in cache:
-            r = bscr.compute(_state(opening, closing, s))
+            r = compute(_state(opening, closing, s))
             cache[s] = (r.required, r.ratio)
         return cache[s]
 

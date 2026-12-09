@@ -1,0 +1,21 @@
+allocation_key,year_key,allocation_basis,item,confidence_level,confidence_label,risk_measure,standalone_amount,allocated_amount,underwriting_income
+1,2,risk_category,reserve,0.990000,99.0%,TVaR,767.837707,626.293865,
+2,2,risk_category,premium,0.990000,99.0%,TVaR,390.054709,294.169352,
+3,2,risk_category,catastrophe,0.990000,99.0%,TVaR,290.534487,64.046157,
+4,2,risk_category,spread,0.990000,99.0%,TVaR,360.892076,188.723995,
+5,2,risk_category,equity,0.990000,99.0%,TVaR,133.543355,66.613896,
+6,2,risk_category,rate,0.990000,99.0%,TVaR,214.044581,90.657943,
+7,2,risk_category,credit,0.990000,99.0%,TVaR,45.945002,7.140313,
+8,2,risk_category,operational,0.990000,99.0%,TVaR,110.959707,35.581357,
+9,2,risk_category,reserve,0.995000,99.5%,TVaR,842.272969,678.421465,
+10,2,risk_category,premium,0.995000,99.5%,TVaR,423.388083,318.477530,
+11,2,risk_category,catastrophe,0.995000,99.5%,TVaR,346.951878,79.374434,
+12,2,risk_category,spread,0.995000,99.5%,TVaR,392.739878,204.258955,
+13,2,risk_category,equity,0.995000,99.5%,TVaR,141.518234,70.370370,
+14,2,risk_category,rate,0.995000,99.5%,TVaR,232.739206,97.606664,
+15,2,risk_category,credit,0.995000,99.5%,TVaR,45.945002,9.050301,
+16,2,risk_category,operational,0.995000,99.5%,TVaR,147.289903,45.209137,
+17,2,segment,Corporate run-off,0.990000,99.0%,TVaR,102.572709,55.595336,-28.400000
+18,2,segment,Insurance & Services,0.990000,99.0%,TVaR,456.601751,362.126104,123.800000
+19,2,segment,"Investments, credit and operational",0.990000,99.0%,TVaR,577.561442,388.717504,
+20,2,segment,Reinsurance,0.990000,99.0%,TVaR,662.690113,566.787934,90.500000

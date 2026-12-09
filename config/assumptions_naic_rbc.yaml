@@ -1,0 +1,322 @@
+# Assumptions for the NAIC P&C RBC calculator (pccap/frameworks/naic_rbc.py).
+#
+# The NAIC formula applies to a US legal entity that files the P&C annual statement. The reference group
+# is a Bermuda holding company; its US insurer (SiriusPoint America Insurance Company, New York) does not
+# publish its statutory annual statement in the documents used by this project. Everything below is an
+# ASSUMPTION used to build a "SiriusPoint America-like" entity from group disclosures. None of it is a
+# fact about SiriusPoint America unless it sits under `disclosed_us_entity_facts`.
+#
+# Each entry: value + rationale. Shares that depend on the year are given per year (`by_year`) with a
+# `default` used for any other set of inputs. Amounts are USD millions.
+#
+# This is P&C RBC (R0-R5, Rcat). It is not the life RBC formula (C-0 to C-4).
+
+entity:
+  name:
+    value: "SiriusPoint America-like US P&C entity"
+    rationale: A constructed entity; not the filed annual statement of SiriusPoint America Insurance Company.
+  scope:
+    value: single_us_insurer_retaining_all_us_underwritten_business
+    rationale: >
+      The 10-K names three US insurers. The disclosed authorized control levels of SiriusPoint Specialty
+      (2.2) and Oakwood (0.4) are under 1% of SiriusPoint America's (263.4), so those two retain almost no
+      risk; all net premium underwritten in the United States and Canada is attributed to the one modelled
+      entity. Intragroup reinsurance between the US entity and its Bermuda or Swedish affiliates is not
+      disclosed and is not modelled (see retention_after_affiliate_reinsurance).
+
+# Facts read from the 10-K that are not in config/reference_company.yaml (that file was not edited).
+disclosed_us_entity_facts:
+  admitted_assets:
+    value: {ye2025: 3200.0, ye2024: 2700.0}
+    source: "10-K FY2025, Note 14 Debt and letter of credit facilities - Federal Home Loan Bank (SiriusPoint America's estimated admitted assets $3.2 billion; 2024 $2.7 billion), PDF p.152"
+  statutory_net_income:
+    value: {ye2025: 33.2, ye2024: 41.2}
+    source: "10-K FY2025, Note 22 Statutory requirements, PDF p.170"
+  earned_surplus:
+    value: {ye2025: 87.6, ye2024: 70.0}
+    source: "10-K FY2025, Note 22 Statutory requirements, PDF p.170"
+  dividend_capacity_without_prior_approval:
+    value: {ye2025: 3.3, ye2024: 63.9}
+    source: "10-K FY2025, Note 22 Statutory requirements, PDF p.170"
+  dividend_paid_2025:
+    value: 20.0
+    source: "10-K FY2025, Note 22 Statutory requirements, PDF p.170"
+  required_capital_definition:
+    value: "Required statutory capital and surplus 'equals the authorized control level of the NAIC risk-based capital' (footnote 1). It is the ACL, not the Company Action Level."
+    source: "10-K FY2025, Note 22 Statutory requirements, PDF p.170"
+  basis_of_2025_figures:
+    value: "2025 figures are estimates ('estimated required statutory capital and surplus ... as of December 31, 2025 and actual amounts as of December 31, 2024')"
+    source: "10-K FY2025, Note 22 Statutory requirements, PDF p.170"
+  workers_compensation_lpt_funds_withheld:
+    value: 213.6
+    source: "10-K FY2025, Note 11 Loss and loss adjustment expense reserves - Loss portfolio transfers (SiriusPoint America cedes to Clarendon National on a funds withheld basis), PDF p.135"
+  group_gross_written_premium:
+    value: {2025: 3705.6, 2024: 3244.6, 2023: 3427.4, 2022: 3409.7}
+    source: "10-K FY2025, Note 12 Third party reinsurance, PDF p.148 (2025, 2024, 2023); 10-K FY2024, Note 12, PDF p.152 (2022)"
+
+# ---------------------------------------------------------------------------------------------
+premium:
+  us_share_of_group_nwp_by_segment:
+    by_year:
+      ye2025: {insurance_and_services: 0.517877, reinsurance: 0.437289, corporate: 0.482004}
+      ye2024: {insurance_and_services: 0.488109, reinsurance: 0.405087, corporate: 0.444326}
+    default: {insurance_and_services: 0.50, reinsurance: 0.42, corporate: 0.46}
+    rationale: >
+      Net written premium by underwriting location (10-K Note 4): United States and Canada over segment
+      total. 2025: 854.6/1,650.2 and 493.0/1,127.4; 2024: 603.4/1,236.2 and 447.5/1,104.7. The corporate
+      book uses the all-segment share (1,336.5/2,772.8; 1,045.1/2,352.1) because corporate premium is
+      near zero or negative. The same share is applied to every line of a segment: premium by line and
+      location is not disclosed.
+  entity_share_of_us_underwritten:
+    value: 1.0
+    rationale: See entity.scope. Canada cannot be separated from the United States in the disclosure.
+  retention_after_affiliate_reinsurance:
+    value: 1.0
+    rationale: >
+      Quota shares or stop-loss covers between the US entity and group affiliates are not disclosed. 1.0
+      means none. A balance-sheet check does not contradict it for 2025: modelled net reserves plus half
+      a year of premium (2,414) are close to disclosed admitted assets less surplus (2,422), although
+      that amount must also cover funds withheld (213.6) and other liabilities, so the true retention
+      may be lower. Left at 1.0 rather than fitted; see docs/naic_rbc_formula_notes.md.
+  schedule_p_line_mapping:
+    rationale: >
+      The 10-K reports ten books (segment x line); PR017/PR018 need 19 Schedule P lines. Mapped by
+      judgement from the business descriptions, keeping the non-proportional shares used for the BSCR in
+      config/assumptions.yaml. Only non-proportional assumed reinsurance goes to the Schedule P
+      reinsurance lines; proportional assumed business is reported in the underlying line (annual
+      statement convention, not stated in the RBC instructions). Weights sum to 1 per book.
+    value:
+      ins_accident_health:      {accident_and_health: 1.0}
+      ins_casualty:             {other_liability: 0.80, workers_compensation: 0.10, commercial_auto_liability: 0.10}
+      ins_other_specialties:    {special_liability: 0.70, fidelity_surety: 0.30}
+      ins_property_other:       {special_property: 1.0}
+      ins_property_catastrophe: {special_property: 1.0}
+      re_casualty:              {other_liability: 0.80, reinsurance_liability: 0.20}
+      re_other_specialties:     {special_liability: 0.60, fidelity_surety: 0.40}
+      re_property_other:        {special_property: 0.60, reinsurance_property_and_financial: 0.40}
+      re_property_catastrophe:  {reinsurance_property_and_financial: 1.0}
+      corporate_runoff:         {other_liability: 0.50, reinsurance_liability: 0.50}
+  book_segment:
+    rationale: Segment of each book, used to pick the US share.
+    value:
+      ins_accident_health: insurance_and_services
+      ins_casualty: insurance_and_services
+      ins_other_specialties: insurance_and_services
+      ins_property_other: insurance_and_services
+      ins_property_catastrophe: insurance_and_services
+      re_casualty: reinsurance
+      re_other_specialties: reinsurance
+      re_property_other: reinsurance
+      re_property_catastrophe: reinsurance
+      corporate_runoff: corporate
+  company_underwriting_expense_ratio:
+    by_year: {ye2025: 0.2782, ye2024: 0.2970}
+    default: 0.28
+    rationale: >
+      PR018 line (6) is statutory other underwriting expenses incurred over net written premium for the
+      entity. Proxy: group net acquisition costs plus other underwriting expenses over group net written
+      premium, (583.6 + 187.9)/2,772.8 for 2025 and (516.9 + 181.7)/2,352.1 for 2024 (10-K Item 7). One
+      ratio for all lines, as the form requires.
+  company_to_industry_loss_ratio:
+    value: 1.0
+    rationale: >
+      Ten accident years of Schedule P loss ratios by line are not public. PR018 sets line (3) to 1.000
+      when the company's own experience cannot be used; the same is done here.
+  loss_sensitive_share_direct:
+    value: 0.0
+    rationale: Schedule P Part 7 is not public; no loss-sensitive discount is taken.
+  loss_sensitive_share_assumed:
+    value: 0.0
+    rationale: Schedule P Part 7 is not public; no loss-sensitive discount is taken.
+
+accident_and_health:
+  treatment:
+    value: health_pages
+    rationale: >
+      Accident and health is well above 5% of the entity's premium, so the instructions require the
+      health pages (PR019-PR026) instead of the Schedule P line "Other (including credit, A&H)".
+      `schedule_p_other` is the alternative and is reported as a sensitivity. How the Schedule P
+      adjustment removes A&H from PR017/PR018 is in the electronic-only pages and was not read: the model
+      removes A&H premium and reserves from the 19 lines entirely.
+  health_product_mix:
+    value: {other_health: 1.0}
+    rationale: >
+      The split of A&H premium over the PR019 product categories is not disclosed. The 10-K describes
+      medical benefits, student and travel business; all of it is placed in "Other Health" (12%). Medical
+      stop loss (35% of the first $25m, 25% above) would be higher; comprehensive medical uses a tiered
+      calculation that is not transcribed.
+  premium_basis:
+    value: net_written_premium
+    rationale: PR019 uses earned premium; net written premium by book is what the group inputs carry.
+
+reserves:
+  us_share_of_group_net_reserves_by_segment:
+    value: same_as_premium
+    rationale: >
+      Net loss reserves by legal entity or location are not disclosed. Each book's reserves are split
+      with the same US share as its segment's premium. Reserves reflect many past years of writing, so
+      this is weak for long-tail books and for the run-off book.
+  statutory_undiscounted_gross_up:
+    value: gaap_net_reserves_over_ebs_best_estimate
+    rationale: >
+      PR017 uses undiscounted statutory net loss and LAE reserves. The group inputs carry the discounted
+      EBS best estimate; it is scaled by US GAAP net reserves over the EBS best estimate (3,680.2/3,331.1
+      for 2025), both taken from the group inputs. 1.0 when those two figures are absent.
+  company_to_industry_development:
+    value: 1.0
+    rationale: >
+      Nine accident years of Schedule P development by line are not public. PR017 sets line (3) to 1.000
+      when company experience cannot be used; the same is done here.
+  non_tabular_discount:
+    value: 0.0
+    rationale: Not disclosed; PR017 line (7) and the deduction from total adjusted capital are zero.
+  loss_sensitive_share_direct:
+    value: 0.0
+    rationale: Schedule P Part 7 is not public.
+  loss_sensitive_share_assumed:
+    value: 0.0
+    rationale: Schedule P Part 7 is not public.
+
+growth:
+  gross_written_premium_history:
+    by_year:
+      ye2025: [3705.6, 3244.6, 3427.4, 3409.7]
+      ye2024: [3244.6, 3427.4, 3409.7]
+    default: []
+    rationale: >
+      PR016 uses the gross written premium of the US P&C group (same NAIC group code), which is not
+      disclosed. Proxy: consolidated gross written premium of SiriusPoint Ltd., latest year first.
+  missing_year_treatment:
+    value: average_available_years
+    rationale: >
+      For 2024 the fourth year (2021) is not in the documents held. The instructions assign 40% to a
+      missing year, which is meant for companies that did not exist; the group existed, so the average
+      of the available annual rates is used instead. An empty history gives no growth charge.
+
+investments:
+  us_entity_share_of_group_invested_assets:
+    by_year: {ye2025: 0.368964, ye2024: 0.306814}
+    default: 0.33
+    rationale: >
+      Invested assets and cash of the entity are set to 75% of its disclosed admitted assets (3,200 for
+      2025; 2,700 for 2024), divided by group total invested assets and cash (6,504.7; 6,600.1). The 75%
+      is a judgement: the rest of admitted assets is premiums receivable, reinsurance recoverable on paid
+      losses, deferred tax and other assets. The entity is given the group's asset mix (same share of
+      every bond bucket, of cash and of other long-term investments).
+  invested_assets_share_of_admitted_assets:
+    value: 0.75
+    rationale: Judgement used in the share above; not disclosed.
+  bscr_rating_to_letter:
+    value: {0: government, 1: AAA, 2: AA, 3: A, 4: BBB, 5: BB, 6: B, 7: CCC, 8: below_CCC}
+    rationale: >
+      The group inputs hold bonds by BSCR rating class. Class 0 (US and non-US government) is treated as
+      US government full faith and credit (factor zero); this slightly understates R1 for non-US
+      sovereigns and agency securities. Letter grades map to NAIC designations in the framework file.
+  carrying_value_basis:
+    value: fair_value
+    rationale: Statutory carrying value (amortised cost for NAIC 1-2 bonds) is not disclosed; fair value is used.
+  bond_issuers:
+    value: 802
+    rationale: >
+      The number of bond issuers is not disclosed. 802 is the count at which the bond size factor is
+      zero; 500 issuers would add 15% to bond RBC and 1,500 would remove 12%.
+  other_long_term_investments_treatment:
+    value: {other_equities: schedule_ba, strategic_holdings_unlisted: schedule_ba}
+    rationale: >
+      Hedge funds, private equity funds, strategic and other investments would be reported on Schedule
+      BA (factor 20%). The US entity may hold few of them; proportional allocation is kept.
+  asset_concentration_charge:
+    value: 0.0
+    rationale: The ten largest issuer exposures are not disclosed; PR011 not modelled (understates R1 and R2).
+
+credit:
+  us_entity_share_of_group_reinsurance_recoverables:
+    by_year: {ye2025: 0.482004, ye2024: 0.444326}
+    default: 0.46
+    rationale: >
+      Recoverables by legal entity are not disclosed; the all-segment US share of net written premium is
+      used. Applied to group recoverables net of collateral by rating.
+  bscr_rating_to_reinsurer_category:
+    value: {1: secure_1, 2: secure_2, 3: secure_3, 4: vulnerable_6_or_unrated}
+    rationale: >
+      S&P AA maps to Secure 2 and S&P A to Secure 3 (A- would be Secure 4; the notch is not disclosed).
+      BSCR class 4 in the group inputs holds "BBB or lower" (nil in 2025) and "not rated" recoverables;
+      under the NAIC table a reinsurer without a rating is "Vulnerable 6 or Unrated" (12% on
+      uncollateralised amounts). Most not-rated recoverables are loss portfolio transfer counterparties,
+      one of them (Clarendon, 202.4) fully covered by funds withheld of the US entity, so this is likely
+      too severe. Any class not listed is treated as vulnerable_6_or_unrated.
+  collateralised_recoverables:
+    value: 0.0
+    rationale: >
+      The group inputs carry recoverables net of collateral only. The collateralised part (factor up to
+      3%) is left out, which understates R3.
+  funds_held_and_payable_offsets:
+    value: 0.0
+    rationale: Reinsurance payable and funds held by reinsurer are not disclosed by counterparty; no offset beyond collateral.
+  other_credit_rbc:
+    value: 0.0
+    rationale: >
+      Investment income due and accrued (1%), receivables from affiliates (5%) and other PR012 items are
+      not disclosed for the entity. PR012 has no charge on premiums receivable.
+
+catastrophe:
+  us_entity_share_of_group_pml:
+    by_year: {ye2025: 0.437289, ye2024: 0.405087}
+    default: 0.42
+    rationale: >
+      The 10-K gives group occurrence PMLs by zone. Catastrophe exposure sits mainly in the reinsurance
+      segment, so the US share of reinsurance net written premium is applied to the group's US zones.
+      Much of the property catastrophe book may be written from Bermuda; this is a weak assumption.
+  peril_zones:
+    value:
+      hurricane: [southeast_us_windstorm, northeast_us_windstorm]
+      earthquake: [west_coast_us_earthquake]
+    rationale: US zones of the 10-K PML table mapped to the two perils in Rcat. Non-US zones are left out.
+  combine_zones_within_peril:
+    value: max
+    rationale: >
+      The worst year in 100 for hurricane across all regions is not disclosed. The larger of the two
+      wind zones is used (occurrence basis, which the instructions permit); an aggregate-basis figure
+      would be higher.
+  loss_basis:
+    value: disclosed_net_1_in_100_occurrence
+    rationale: >
+      The disclosed net PML is after reinsurance and reinstatement premiums and may include LAE; the
+      instructions ask for losses only without reinstatement premiums. Not adjustable from disclosures.
+  ceded_with_zero_credit_charge:
+    value: 0.0
+    rationale: Cessions to US affiliates and mandatory pools are not disclosed.
+
+r0:
+  affiliated_insurers_rbc:
+    value: 0.0
+    rationale: >
+      Whether SiriusPoint America owns SiriusPoint Specialty or Oakwood is not stated in the documents
+      held. If it did, R0 would carry their RBC, about twice their ACLs (2 x (2.2 + 0.4) = 5.2 for 2025).
+  off_balance_sheet_and_deferred_tax:
+    value: 0.0
+    rationale: >
+      Non-controlled assets (deposits with states, pledged collateral), guarantees, contingent
+      liabilities and admitted deferred tax assets of the entity are not disclosed. Understates R0.
+
+capital:
+  surplus_share_of_group_available_capital:
+    by_year: {ye2025: 0.227473, ye2024: 0.225474}
+    default: 0.226
+    rationale: >
+      Total adjusted capital is anchored to the disclosed statutory capital and surplus of SiriusPoint
+      America (777.8; 639.4) as a share of the group's available statutory economic capital (3,419.3;
+      2,835.8), so that a stress on group capital moves the entity's capital in proportion. Capital is
+      therefore not a model output at the base date; only the required capital is.
+  capital_notes_and_life_subsidiary_adjustments:
+    value: 0.0
+    rationale: No capital notes or life subsidiaries are disclosed for the entity.
+
+trend_test:
+  combined_ratio:
+    by_year: {ye2025: 0.883, ye2024: 0.883}
+    default: 0.90
+    rationale: >
+      The statutory combined ratio of the entity is not disclosed; the group's US GAAP combined ratio
+      (88.3% in both years) is used. It only matters when total adjusted capital is between 200% and 300%
+      of the ACL, which is where the disclosed 2025 figures sit (777.8/263.4 = 295%).

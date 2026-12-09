@@ -1,0 +1,12 @@
+item,model,disclosed,gap,gap_pct,basis
+market,1765091.2233,2350211.0000,-585119.7767,-24.8965,modelled
+counterparty_default,1766777.4576,735644.0000,1031133.4576,140.1675,modelled
+life,730890.0000,730890.0000,0.0000,0.0000,input (disclosed)
+health,229309.0188,336985.0000,-107675.9812,-31.9528,"modelled (NSLT premium and reserve, lapse proxy; no health catastrophe)"
+non_life,2454945.8525,2057550.0000,397395.8525,19.3140,modelled (premium-based catastrophe formulas only)
+diversification,-2183270.6754,-2026467.0000,-156803.6754,-7.7378,modelled
+basic_scr,4763742.8768,4184813.0000,578929.8768,13.8341,modelled
+operational,393557.1360,393557.0000,0.1360,0.0000,modelled
+lac_dt,-341106.0000,-341106.0000,0.0000,0.0000,"average tax rate, capped at the disclosed amount"
+scr,4816194.0128,4237264.0000,578930.0128,13.6628,modelled
+ratio_pct,202.7765,230.0000,-27.2235,-11.8363,disclosed eligible own funds / SCR

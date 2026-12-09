@@ -1,0 +1,6 @@
+year_key,year,year_end,projection_year,is_projected
+1,2024,YE2024,-1,False
+2,2025,YE2025,0,False
+3,2026,YE2026,1,True
+4,2027,YE2027,2,True
+5,2028,YE2028,3,True

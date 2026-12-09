@@ -1,0 +1,9 @@
+scenario,binding_framework,metric,metric_definition,headroom,headroom_pct_of_available,thresholds_breached
+base,BCAR,43.1573,BCAR at 99.6,655.2960,0.2421,none
+LPT of run-off reserves (corporate_runoff),BCAR,47.1518,BCAR at 99.6,775.2124,0.2954,none
+20% quota share of re_casualty,BCAR,43.9313,BCAR at 99.6,683.2310,0.2524,none
+dividend or buyback of 200,BCAR,38.6221,BCAR at 99.6,455.2960,0.1816,none
+25% growth of ins_accident_health,BCAR,41.6789,BCAR at 99.6,602.4776,0.2224,none
+acquisition of a casualty book,BCAR,37.0213,BCAR at 99.6,430.2574,0.1603,none
+debt or hybrid issuance of 300,BCAR,48.8288,BCAR at 99.6,955.2960,0.3177,none
+redemption of 200 of preference shares,BCAR,38.6221,BCAR at 99.6,455.2960,0.1816,none

@@ -1,0 +1,15 @@
+item,amount
+expected total loss in excess of expectation (should be ~0),0.8403
+standard deviation of total loss,489.1804
+"economic capital, 99% TVaR (BSCR calibration measure)",1373.2269
+"economic capital, 99.5% VaR (Solvency II calibration measure)",1318.4643
+"economic capital, 99.6% VaR",1361.8029
+"stand-alone sum, 99% TVaR",2313.8116
+"diversification benefit, 99% TVaR",-940.5847
+"diversification benefit %, 99% TVaR",-0.4065
+"diversification benefit %, 99.5% VaR",-0.3989
+"t-copula (5 df) economic capital, 99% TVaR",1589.9622
+model BSCR (standard formula) for comparison,1474.4548
+available capital (disclosed) / economic capital 99% TVaR,2.4900
+Monte Carlo standard error of 99.5% VaR,4.5396
+largest change made to the correlation matrix to make it valid,0.0389

@@ -1,0 +1,15 @@
+alternative,description,model_ecr,change_in_ecr,share_of_gap_closed,gap_to_disclosed_after
+base model,as in config/assumptions.yaml,1474.4548,0.0000,0.0000,137.8548
+geographic diversification,"three disclosed underwriting regions as zones, multiplier 0.851 on premium and reserve exposure",1296.1033,-178.3516,1.2938,-40.4967
+line mapping: casualty less US,"insurance and reinsurance casualty mapped 50% international casualty, rest US casualty",1491.4758,17.0209,-0.1235,154.8758
+line mapping: casualty all non-proportional US,reinsurance casualty mapped 100% US casualty non-proportional (highest factors),1547.8534,73.3986,-0.5324,211.2534
+line mapping: specialty as structured / other,"other specialties mapped 50% US specialty, 50% credit and surety",1488.4333,13.9785,-0.1014,151.8333
+line mapping: A&H as personal accident,accident and health mapped to personal accident (factors 34.1% / 29.7%) instead of health (15.0% / 12.5%),1572.7631,98.3083,-0.7131,236.1631
+run-off reserves as structured / finite,run-off reserves subject to loss portfolio transfers mapped to structured and finite reinsurance (24.1%),1377.6000,-96.8548,0.7026,41.0000
+operational risk 1%,best score on the grid,1418.2851,-56.1697,0.4075,81.6851
+operational risk 9%,mid-grid score,1530.6245,56.1697,-0.4075,194.0245
+currency charge zero,no proxy-BSCR currency charge,1459.2455,-15.2093,0.1103,122.6455
+catastrophe: no load for other zones,four disclosed zones only,1462.6172,-11.8376,0.0859,126.0172
+catastrophe: 40% load for other zones,double the base load,1488.9715,14.5166,-0.1053,152.3715
+unrated reinsurers at BSCR rating 8,not treated as regulated reinsurers,1530.3165,55.8617,-0.4052,193.7165
+liability duration 2 years,asset-liability duration gap of 1.2 years,1479.4638,5.0090,-0.0363,142.8638

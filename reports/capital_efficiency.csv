@@ -1,0 +1,11 @@
+basis,capital,scope,net_income_to_common_disclosed,return
+BSCR: required capital,1474.4548,group,443.6000,0.3009
+Solvency II: required capital,2896.2006,group (hypothetical lens),443.6000,0.1532
+BCAR: required capital,1538.5866,group,443.6000,0.2883
+S&P proxy: required capital,1752.6763,group,443.6000,0.2531
+BSCR: capital at threshold,1769.3458,group,443.6000,0.2507
+Solvency II: capital at threshold,2896.2006,group (hypothetical lens),443.6000,0.1532
+BCAR: capital at threshold,2051.4489,group,443.6000,0.2162
+S&P proxy: capital at threshold,1434.0605,group,443.6000,0.3093
+US GAAP common shareholders' equity (disclosed),2269.8000,group,443.6000,0.1954
+BSCR at the illustrative 200% management target,2948.9096,group,443.6000,0.1504

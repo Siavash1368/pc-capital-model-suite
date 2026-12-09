@@ -1,0 +1,328 @@
+# Inputs of the Solvency II standard-formula calculator that are not disclosed, plus a few disclosed
+# SFCR figures that are not in config/reference_company.yaml. Each assumption: value + rationale.
+# These are assumptions, not facts about SiriusPoint. Nothing here was set to close a gap to the
+# disclosed S.25.01 figures; the gaps are reported in docs/solvency2_formula_notes.md.
+
+# ---------------------------------------------------------------------------------------------
+# Disclosed figures read from data/raw/docs/sint_solo_sfcr_2025.pdf (SEK thousand).
+sint_additional_disclosures:
+  gross_earned_premium_direct_and_proportional:
+    value:
+      medical_expense: 1765172
+      income_protection: 501180
+      workers_compensation: 129
+      marine_aviation_transport: 2483195
+      fire_and_other_property: 1716109
+      general_liability: 1531398
+      credit_and_suretyship: 1163975
+      assistance: 90432
+      miscellaneous_financial_loss: 40902
+    source: "SINT solo SFCR 2025, S.05.01 rows R0210 + R0220 by line, PDF p.58 (column sums tie to the totals 5,400,520 and 3,891,972)"
+  gross_earned_premium_non_proportional:
+    value:
+      np_health_reinsurance: 58103
+      np_casualty_reinsurance: -9253
+      np_marine_aviation_transport_reinsurance: 268721
+      np_property_reinsurance: 163031
+    source: "SINT solo SFCR 2025, S.05.01 row R0230, PDF p.58 (total 480,602)"
+  gross_earned_premium_non_life_total:
+    value: 9773094
+    source: "SINT solo SFCR 2025, S.05.01 R0210 + R0220 + R0230 total column (5,400,520 + 3,891,972 + 480,602), PDF p.58"
+  gross_earned_premium_life:
+    value: 923955
+    source: "SINT solo SFCR 2025, S.05.01 R1510 (life reinsurance), PDF p.58"
+  gross_written_premium_top5_countries_non_life:
+    value: {SE: 189066, GB: 3438749, US: 2953029, IN: 391484, DE: 319369, CH: 300375}
+    source: "SINT solo SFCR 2025, S.04.05.21.02 rows R0020 + R0021 + R0022 by country, PDF p.57"
+  related_undertakings:
+    value: {si_holdings_sarl: 2461000, sirius_international_corporate_member: 3054000, other: 71000}
+    source: "SINT solo SFCR 2025, Figure 4 (MSEK 2,461 / 3,054 / 71; total 5,587), PDF p.14"
+  securitised_assets:
+    value: {cmo_and_mbs: 104000, us_agency: 54000}
+    source: "SINT solo SFCR 2025, A.3 (MSEK 104 and MSEK 54), PDF p.15"
+  lac_dt_justification:
+    value: "average tax rate approach; -341,106 justified by probable future taxable economic profit (R0660)"
+    source: "SINT solo SFCR 2025, S.25.01.21.05, PDF p.63"
+
+# ---------------------------------------------------------------------------------------------
+sint:
+  premium_volume:
+    value: max_of_net_written_and_net_earned
+    rationale: >
+      Art. 116(3) needs P_s (net premium to be earned in the next 12 months), which is not disclosed.
+      2025 net written premium is used as P_s and 2025 net earned premium as P_last; FP_existing and
+      FP_future are set to zero. Negative premiums are floored at zero.
+  geographical_diversification_factor:
+    value: 1.0
+    rationale: Premium and reserves by Annex III region are not disclosed; DIV_s = 1 (Art. 116(7) allows it), no credit taken.
+  lapse_proxy:
+    value: negative_net_premium_provisions
+    rationale: >
+      Art. 118 needs policy-level cash flows. Proxy: 40 % of the sum over lines of the negative net
+      best-estimate premium provisions (S.17.01 R0150), i.e. 40 % of the expected profit that would
+      be lost on discontinuance. Lines with a positive premium provision contribute nothing.
+  catastrophe:
+    non_eea_share_of_property_premium:
+      value: 0.933
+      rationale: >
+        Location of risk is disclosed for the home country and the top five countries only
+        (S.04.05). GB, US, IN and CH are outside the Annex XIII regions; SE and DE are inside:
+        7,083,637 / 7,592,072 = 93.3 %. The same share is assumed for the undisclosed remainder
+        and for the fire-and-other-property line.
+    perils_covered_outside_eea:
+      value: [windstorm, earthquake, flood, hail]
+      rationale: >
+        Property contracts are assumed to cover all four perils, so the same premium enters each
+        premium-based formula (Art. 121(9), 122(6), 123(9), 124(9)). Not disclosed.
+    diversification_factor:
+      value: 1.0
+      rationale: Premium by region 5-18 is not disclosed; no geographical diversification credit (DIV = 1).
+    eea_natural_catastrophe:
+      value: 0.0
+      rationale: Sums insured by risk zone are not disclosed; EEA scenario-based charges are not modelled (understates).
+    net_to_gross:
+      value: line_net_earned_over_gross_earned
+      rationale: >
+        The formulas give a gross loss. The risk-mitigating effect of the outwards programme is not
+        disclosed; each gross loss is scaled by the line's 2025 net / gross earned premium ratio, as
+        if all cessions were proportional. Excess-of-loss covers would mitigate more.
+    liability_risk_group:
+      value: other_general_liability
+      rationale: General liability premium by Annex XI risk group is not disclosed; all of it is placed in group 4 (factor 100 %).
+    credit_large_default:
+      value: 0.0
+      rationale: The two largest credit and suretyship exposures are not disclosed; only the recession scenario is modelled (understates).
+    sum_insured_based_man_made:
+      value: 0.0
+      rationale: Motor, marine, aviation and fire scenarios need the largest sums insured, which are not disclosed (understates).
+    other_catastrophe_groups:
+      value: [miscellaneous_financial_loss]
+      rationale: >
+        The split of the marine-aviation-transport and non-proportional lines needed for Annex XII
+        groups 1, 2, 4 and 5 is not disclosed; only group 3 (miscellaneous financial loss) is charged.
+  health:
+    catastrophe:
+      value: 0.0
+      rationale: Mass accident, accident concentration and pandemic scenarios need insured persons and sums insured; not disclosed (understates).
+    slt:
+      value: 0.0
+      rationale: No health business similar to life is reported (S.12.01 health SLT columns are empty).
+  life_underwriting:
+    value: disclosed
+    rationale: Life reinsurance is outside a P&C model; the disclosed module amount (730,890) is an input.
+  bonds:
+    corporate_credit_quality_step:
+      value: 2
+      rationale: Ratings by holding are not disclosed; the portfolio average is A+ including governments, so corporates are placed in step 2 (A).
+    government_treatment:
+      value: zero_stress
+      rationale: >
+        Issuers are not disclosed. Government bonds are assumed to be EEA central governments or
+        step 0-1 third-country governments in domestic currency (0 % under Art. 180(2)-(3)).
+    collateralised_treatment:
+      value: {kind: securitisation_other, credit_quality_step: 1}
+      rationale: >
+        CMO / MBS and US agency holdings are not STS securitisations; Art. 178(8) is applied with
+        step 1 (US agency rating). Ratings by holding are not disclosed.
+    duration_years:
+      value: 2.2
+      rationale: Disclosed portfolio duration (SFCR Figure 4) applied to every bond bucket; duration by bucket is not disclosed.
+  equity:
+    related_undertakings_class:
+      value: strategic
+      rationale: >
+        Holdings in related undertakings (5,587,041) are unlisted (type 2) and assumed to be of a
+        strategic nature (22 %, Art. 169(2)(a)). Not disclosed; at the full type 2 shock (49 %)
+        the equity charge would be about 1.5 bn higher.
+    collective_investment_undertakings_class:
+      value: type2
+      rationale: No look-through data; Art. 168(3) puts such assets in type 2.
+    symmetric_adjustment:
+      value: 0.0
+      rationale: >
+        The EIOPA symmetric adjustment at 31 December 2025 was not downloaded; zero is used. The
+        adjustment lies between -10 % and +10 % and affects only the 133,406 of fund units.
+  interest_rate:
+    risk_free_rate:
+      value: 0.0347
+      rationale: >
+        Flat rate for the duration approximation: 2-year US Treasury yield at 31 December 2025
+        (FRED DGS2, 3.47 %), as most investments are in USD and the duration is 2.2 years. The
+        EIOPA curves were not downloaded.
+    liability_duration_years:
+      value: 2.2
+      rationale: Not disclosed; set equal to the asset duration (the SFCR says bonds and cash are aligned with the liabilities).
+    liability_base:
+      value: net_best_estimate
+      rationale: Net best estimate of non-life, health and life provisions (2,845,794 + 211,111); other items are treated as not rate-sensitive.
+  currency:
+    open_positions:
+      value: {GBP: sirius_international_corporate_member}
+      rationale: >
+        Net assets by currency are not disclosed. The participation in the Lloyd's corporate member
+        (3,054,000) is treated as an open foreign-currency position. The USD position (S.I. Holdings,
+        USD investments, USD liabilities) is assumed closed by the short-USD/long-SEK programme
+        (notional USD 600m, about SEK 5.5 bn at 9.2227 SEK/USD, FRED DEXSDUS 31 December 2025).
+        This is the most uncertain input of the market module.
+  concentration:
+    single_name_exposures:
+      value: []
+      rationale: >
+        Single-name exposures are not disclosed and the treatment of the two large participations is
+        unknown; not modelled. Treating the corporate member as an unrated single name (step 5)
+        would add a charge of about 2 bn before diversification.
+  counterparty:
+    reinsurance_exposure_base:
+      value: recoverables_plus_reinsurance_receivables
+      rationale: Art. 192(2) covers recoverables and the corresponding debtors; S.02.01 reinsurance recoverables plus reinsurance receivables.
+    reinsurance_risk_mitigating_effect:
+      value: 0.0
+      rationale: RM_re (gross minus net underwriting requirement) is not disclosed; set to zero (understates the loss-given-default).
+    reinsurance_collateral:
+      value: deposits_from_reinsurers
+      rationale: Deposits from reinsurers (funds withheld, 3,623,922) are treated as collateral held by the undertaking with F = 100 %. Other collateral is not disclosed.
+    reinsurer_count:
+      value: 10
+      rationale: Number of reinsurance counterparties is not disclosed; the loss-given-default is spread equally over ten single names.
+    reinsurer_credit_quality_step:
+      value: 2
+      rationale: Reinsurer ratings are referred to the annual report and not given in the SFCR; step 2 (A) assumed for all.
+    bank_count:
+      value: 4
+      rationale: Number of banks holding the cash is not disclosed.
+    bank_credit_quality_step:
+      value: 2
+      rationale: Not disclosed; A-rated banks assumed.
+    derivative_counterparty_credit_quality_step:
+      value: 2
+      rationale: The FX programme is with SiriusPoint Bermuda (group financial strength A-); one single name, loss-given-default 90 % of the asset value, RM_fin not modelled.
+    type2_base:
+      value: [insurance_and_intermediaries_receivables, deposits_to_cedants, receivables_trade_not_insurance]
+      rationale: >
+        Art. 189(3): all credit exposures outside the spread module that are not type 1. Deposits to
+        cedants are assumed to have more than 15 single names. The composition of the 5,780,096 of
+        non-insurance receivables is not disclosed; no set-off against payables is assumed.
+    receivables_due_more_than_3_months_share:
+      value: 0.0
+      rationale: Ageing of intermediary receivables is not disclosed.
+  operational:
+    prior_year_gross_earned_premium:
+      value: null
+      rationale: Not in the 2025 SFCR; the growth terms of Art. 204(3) are omitted. The provisions-based amount is the larger one in any case.
+  tax:
+    rate:
+      value: 0.206
+      rationale: Swedish corporate tax rate implied by the 10-K (deferred tax liability 128.4 on the safety reserve 623.4 = 20.6 %).
+    lac_dt_cap:
+      value: disclosed
+      rationale: >
+        The adjustment is limited by the recoverability test (Art. 207(2a)), which cannot be
+        reproduced from public data. The disclosed amount (341,106) is used as the cap; the
+        uncapped amount (tax rate x (BSCR + operational)) is reported alongside.
+
+# ---------------------------------------------------------------------------------------------
+# Hypothetical "Solvency II lens" on the reference group (USD millions).
+group:
+  segment_mapping:
+    rationale: >
+      The 10-K reports ten books; Solvency II needs Annex II / Annex XIV segments. Mapped by
+      judgement, consistent with the line mapping used for the BSCR. Weights sum to 1 per book.
+    value:
+      ins_accident_health:      {medical_expense: 0.70, income_protection: 0.30}
+      ins_casualty:             {general_liability: 1.0}
+      ins_other_specialties:    {marine_aviation_transport: 0.70, credit_and_suretyship: 0.30}
+      ins_property_other:       {fire_and_other_property: 1.0}
+      ins_property_catastrophe: {fire_and_other_property: 1.0}
+      re_casualty:              {general_liability: 0.80, np_casualty_reinsurance: 0.20}
+      re_other_specialties:     {marine_aviation_transport: 0.60, credit_and_suretyship: 0.40}
+      re_property_other:        {fire_and_other_property: 0.60, np_property_reinsurance: 0.40}
+      re_property_catastrophe:  {np_property_reinsurance: 1.0}
+      corporate_runoff:         {general_liability: 0.50, np_casualty_reinsurance: 0.50}
+  premium_volume:
+    value: net_written_premium
+    rationale: Net written premium by book is used for both P_s and P_last; no multi-year premium. Negative amounts are floored at zero.
+  reserve_volume:
+    value: ebs_best_estimate
+    rationale: The Bermuda economic balance sheet best estimate by book is used as the claims provision; valuation differences to Solvency II are not modelled.
+  bscr_rating_to_credit_quality_step:
+    value: {0: 0, 1: 0, 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 7: 6, 8: 6}
+    rationale: BSCR ratings 1-8 follow the AAA ... below-CCC scale; rating 0 (sovereign) and 1 (AAA) map to step 0.
+  sovereign_treatment:
+    value: zero_stress
+    rationale: BSCR rating-0 bonds (US and other governments in domestic currency, step 0-1) carry no spread stress under Art. 180(3).
+  structured_treatment:
+    value: securitisation_other
+    rationale: >
+      RMBS, CMBS and ABS are treated as non-STS securitisations (Art. 178(8)), including US agency
+      securities, which have no EEA guarantee. This is the heaviest part of the spread charge; as
+      corporate bonds of the same rating the charge would be far lower (reported in the result detail).
+  bond_duration:
+    value: asset_duration
+    rationale: The disclosed fixed-income duration is applied to every bucket.
+  equity_class:
+    value: {other_equities: type2, strategic_holdings_unlisted: strategic, strategic_holdings_listed: strategic,
+            listed_equity_securities_in_developed_markets: type1}
+    rationale: Mapped from the BSCR equity classes by description; classes not listed here are treated as type 2.
+  symmetric_adjustment:
+    value: 0.0
+    rationale: The EIOPA symmetric adjustment was not downloaded; zero used for both years (range -10 % to +10 %).
+  risk_free_rate:
+    value: {ye2025: 0.0347, ye2024: 0.0425}
+    rationale: 2-year US Treasury yield at year-end (FRED DGS2) as a flat USD rate for the duration approximation.
+  interest_liabilities:
+    value: reserves_at_liability_duration
+    rationale: Net best-estimate reserves at the assumed liability duration; premium provisions and other items are ignored.
+  net_fx_position_share_of_available_capital:
+    value: 0.30
+    rationale: >
+      Net assets by currency are not disclosed. Liabilities are assumed matched by currency and the
+      surplus is assumed held in non-USD currencies in the same proportion as liabilities (30 %, the
+      share used for the BSCR currency charge).
+  concentration:
+    value: 0.0
+    rationale: Single-name exposures are not disclosed; not modelled (understates).
+  reinsurer_count_per_rating:
+    value: 5
+    rationale: Recoverables by rating bucket (net of collateral) are spread equally over five single names per bucket; not disclosed.
+  reinsurance_risk_mitigating_effect:
+    value: 0.0
+    rationale: RM_re is not modelled; loss-given-default = 50 % of the recoverable net of collateral.
+  bank_count:
+    value: 4
+    rationale: Cash is spread equally over four banks at the credit quality step of the assumed BSCR cash rating.
+  type2_base:
+    value: insurance_and_reinsurance_balances_receivable
+    rationale: All insurance and reinsurance balances receivable at 15 %; none assumed due for more than three months.
+  catastrophe:
+    natural_and_np_property:
+      value: aep_200
+      rationale: >
+        SCR_natCAT + SCR_npproperty is replaced by the net aggregate 1-in-200 annual loss of the
+        synthetic event set (pccap.frameworks.bscr.cat_metrics), the 99.5 % level of Directive
+        Art. 101(3). The standard-formula scenarios need sums insured by zone.
+    man_made:
+      value: [liability, credit_recession]
+      rationale: >
+        Art. 133 (all general liability premium in Annex XI group 4, non-proportional casualty in
+        group 5) and Art. 134(4), applied to net premium because gross premium by book and the
+        cover of the outwards programme are not modelled. Sum-insured scenarios are not modelled.
+  lapse:
+    value: 0.0
+    rationale: Premium provisions by line are not available for the group; not modelled.
+  health_catastrophe:
+    value: 0.0
+    rationale: Not modelled (understates).
+  operational:
+    gross_to_net_earned_premium:
+      value: 1.32
+      rationale: 2025 gross earned premium 3,414.8 over net earned 2,593.8 (10-K Note 12); applied to net written premium by book.
+    gross_to_net_reserves:
+      value: 1.57
+      rationale: 2025 gross loss reserves 5,782.5 over net 3,680.2 (10-K); applied to the net best estimate.
+  tax:
+    lac_dt:
+      value: 0.0
+      rationale: The group has a net deferred tax asset; no loss-absorbing capacity of deferred taxes is taken, as for the BSCR.
+  own_funds:
+    value: bscr_available_capital
+    rationale: Available capital is the disclosed Bermuda statutory economic capital; Solvency II valuation and tiering differences are not modelled.

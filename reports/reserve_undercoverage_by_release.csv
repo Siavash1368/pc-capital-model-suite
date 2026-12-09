@@ -1,0 +1,3 @@
+release,companies,used,coverage_95,mean_z,sd_z,rms_z,share_over_predicted,coverage_95_bias_removed,coverage_95_after_scaling
+1988-97,243,241,0.7676,-0.4421,1.8403,1.8889,0.5436,0.7344,0.9378
+1998-07,247,241,0.7427,-0.1118,2.7709,2.7674,0.4315,0.7303,0.9751

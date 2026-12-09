@@ -76,3 +76,48 @@ def projection_chart(proj: pd.DataFrame) -> None:
     ax.set_title("Three-year projection of the model ECR ratio", fontsize=10)
     ax.legend(frameon=False)
     fig.tight_layout(); fig.savefig(REPORTS / "projection.png", dpi=150); plt.close(fig)
+
+
+def economic_chart(by_cat: pd.DataFrame, summary: pd.DataFrame) -> None:
+    t = by_cat[by_cat["level"] == 0.99]
+    x = range(len(t))
+    fig, ax = plt.subplots(figsize=(9, 4.5))
+    ax.bar([i - 0.2 for i in x], t["standalone_tvar"], width=0.4, color=GREY, label="stand-alone")
+    ax.bar([i + 0.2 for i in x], t["euler_tvar"], width=0.4, color=BLUE, label="allocated (Euler)")
+    ax.set_xticks(list(x)); ax.set_xticklabels(t["category"], fontsize=8)
+    s = summary.set_index("item")["amount"]
+    ax.set_title("Economic capital by risk, 99% TVaR (USD m): stand-alone "
+                 f"{s['stand-alone sum, 99% TVaR']:,.0f}, diversified "
+                 f"{s['economic capital, 99% TVaR (BSCR calibration measure)']:,.0f}", fontsize=10)
+    ax.legend(frameon=False)
+    fig.tight_layout(); fig.savefig(REPORTS / "economic_capital.png", dpi=150); plt.close(fig)
+
+
+def framework_chart(ev: pd.DataFrame) -> None:
+    fig, ax = plt.subplots(figsize=(9, 4.5))
+    x = range(len(ev))
+    ax.bar([i - 0.27 for i in x], ev["required"], width=0.27, color=RED, label="required")
+    ax.bar(list(x), ev["threshold_capital"], width=0.27, color=GREY, label="needed at threshold")
+    ax.bar([i + 0.27 for i in x], ev["available"], width=0.27, color=BLUE, label="available")
+    ax.set_xticks(list(x))
+    ax.set_xticklabels([f"{f}\n({s})" for f, s in zip(ev["framework"], ev["scope"])], fontsize=7)
+    ax.set_ylabel("USD m")
+    ax.set_title("Required, threshold and available capital by framework, year-end 2025", fontsize=10)
+    ax.legend(frameon=False)
+    fig.tight_layout(); fig.savefig(REPORTS / "frameworks.png", dpi=150); plt.close(fig)
+
+
+def integrated_stress_chart(st: pd.DataFrame) -> None:
+    piv = st.pivot(index="scenario", columns="framework", values="headroom_pct_of_available") * 100
+    order = [s for s in st["scenario"].unique()]
+    piv = piv.loc[order]
+    fig, ax = plt.subplots(figsize=(10, 4.8))
+    w = 0.16
+    for k, (name, c) in enumerate(zip(piv.columns, [BLUE, GREEN, RED, GREY, "#e09f3e"])):
+        ax.bar([i + (k - 2) * w for i in range(len(piv))], piv[name], width=w, label=name, color=c)
+    ax.axhline(0, color="black", lw=0.8)
+    ax.set_xticks(range(len(piv))); ax.set_xticklabels([s.replace("_", "\n") for s in piv.index], fontsize=8)
+    ax.set_ylabel("Headroom over threshold, % of available capital")
+    ax.set_title("Headroom over each framework's threshold under stress, year-end 2025", fontsize=10)
+    ax.legend(frameon=False, fontsize=8, ncol=5)
+    fig.tight_layout(); fig.savefig(REPORTS / "integrated_stress.png", dpi=150); plt.close(fig)

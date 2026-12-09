@@ -1,0 +1,200 @@
+// Power BI measures for the star schema written by `python -m pccap export` (folder exports/).
+// Public-data approximation; not the company's model.
+//
+// HOW TO LOAD
+//   Files (Get Data > Parquet, or Text/CSV; both hold the same tables):
+//     fact_capital, fact_allocation, fact_attribution,
+//     dim_framework, dim_module, dim_scenario, dim_year
+//   With CSV, check the detected types: *_key columns whole number, amounts decimal number,
+//   dim_framework[applies_to_the_company] / dim_module[is_total] / dim_year[is_projected] True/False.
+//   Relationships (all many-to-one from the fact to the dimension, single cross-filter
+//   direction: the dimension filters the fact):
+//     fact_capital[scenario_key]       *:1  dim_scenario[scenario_key]
+//     fact_capital[framework_key]      *:1  dim_framework[framework_key]
+//     fact_capital[module_key]         *:1  dim_module[module_key]
+//     fact_capital[year_key]           *:1  dim_year[year_key]
+//     fact_allocation[year_key]        *:1  dim_year[year_key]
+//     fact_attribution[framework_key]  *:1  dim_framework[framework_key]
+//     fact_attribution[to_year_key]    *:1  dim_year[year_key]        (active)
+//     fact_attribution[from_year_key]  *:1  dim_year[year_key]        (inactive; optional)
+//   Turn off auto date/time. Create an empty table named Measures and add the measures below.
+//
+// READING THE FACT TABLE
+//   fact_capital[amount] is one number per scenario x framework x module x year x measure_type.
+//   Framework-level measures (required, available, threshold_capital, headroom, metric) sit on
+//   the module "total" (module_key 0); stand-alone charges sit on the risk modules.
+//   Amounts are USD millions. Frameworks differ in scope (group, a constructed US entity, a
+//   hypothetical lens), so a sum across frameworks has no meaning: always put
+//   dim_framework[framework] on the visual or in a slicer. Projection years (dim_year[is_projected])
+//   exist only for scenario_type = "plan", and plans carry no module-level charges.
+
+// ---- capital by framework -------------------------------------------------------------------
+
+// Required capital of the framework (ECR, SCR, authorized control level, net required capital at
+// 99.6, S&P proxy requirement at the highest level).
+Required Capital =
+CALCULATE ( SUM ( fact_capital[amount] ), fact_capital[measure_type] = "required" )
+
+// Available capital on the framework's own definition.
+Available Capital =
+CALCULATE ( SUM ( fact_capital[amount] ), fact_capital[measure_type] = "available" )
+
+// Available over required, as a number (2.32 = 232%). Format as percentage.
+// This is not the quoted metric of every framework (BCAR and the S&P proxy are quoted differently):
+// see [Framework Metric] and dim_framework[metric_definition].
+Capital Ratio =
+DIVIDE ( [Available Capital], [Required Capital] )
+
+// Capital needed to meet the framework's threshold (dim_framework[threshold_label]).
+Threshold Capital =
+CALCULATE ( SUM ( fact_capital[amount] ), fact_capital[measure_type] = "threshold_capital" )
+
+// Available capital less threshold capital.
+Headroom =
+CALCULATE ( SUM ( fact_capital[amount] ), fact_capital[measure_type] = "headroom" )
+
+// Headroom as a share of the framework's own available capital. Format as percentage.
+Headroom % =
+DIVIDE ( [Headroom], [Available Capital] )
+
+// The number each framework is usually quoted in; unit in dim_framework[metric_definition].
+Framework Metric =
+CALCULATE ( SUM ( fact_capital[amount] ), fact_capital[measure_type] = "metric" )
+
+// Stand-alone charge by module, before diversification. Use with dim_module[module].
+Standalone Charge =
+CALCULATE ( SUM ( fact_capital[amount] ), fact_capital[measure_type] = "standalone_charge" )
+
+// ---- change against the base (scenario_type = "base", year-end 2025) --------------------------
+
+Required Capital Base =
+CALCULATE (
+    [Required Capital],
+    REMOVEFILTERS ( dim_scenario ),
+    REMOVEFILTERS ( dim_year ),
+    dim_scenario[scenario_type] = "base",
+    dim_year[year] = 2025
+)
+
+Available Capital Base =
+CALCULATE (
+    [Available Capital],
+    REMOVEFILTERS ( dim_scenario ),
+    REMOVEFILTERS ( dim_year ),
+    dim_scenario[scenario_type] = "base",
+    dim_year[year] = 2025
+)
+
+// Blank when the scenario has no rows in the current filter context.
+Change vs Base Required =
+IF ( NOT ISBLANK ( [Required Capital] ), [Required Capital] - [Required Capital Base] )
+
+Change vs Base Available =
+IF ( NOT ISBLANK ( [Available Capital] ), [Available Capital] - [Available Capital Base] )
+
+// Change in available / required, in ratio units (0.10 = 10 points). Format as percentage.
+Change vs Base Ratio =
+IF (
+    NOT ISBLANK ( [Capital Ratio] ),
+    [Capital Ratio] - DIVIDE ( [Available Capital Base], [Required Capital Base] )
+)
+
+// ---- binding constraint -----------------------------------------------------------------------
+
+// The framework with the smallest headroom % among those that apply to the company
+// (dim_framework[applies_to_the_company]; the group-level Solvency II lens is excluded).
+// Evaluate for one scenario and one year (slicers); a filter on dim_framework[framework] is ignored.
+Binding Framework =
+VAR Candidates =
+    ADDCOLUMNS (
+        CALCULATETABLE (
+            VALUES ( dim_framework[framework] ),
+            REMOVEFILTERS ( dim_framework ),
+            dim_framework[applies_to_the_company] = TRUE ()
+        ),
+        "@headroom_pct", [Headroom %]
+    )
+VAR Valid =
+    FILTER ( Candidates, NOT ISBLANK ( [@headroom_pct] ) )
+RETURN
+    CONCATENATEX ( TOPN ( 1, Valid, [@headroom_pct], ASC ), dim_framework[framework], ", " )
+
+// Headroom % of the binding framework.
+Binding Headroom % =
+VAR Candidates =
+    ADDCOLUMNS (
+        CALCULATETABLE (
+            VALUES ( dim_framework[framework] ),
+            REMOVEFILTERS ( dim_framework ),
+            dim_framework[applies_to_the_company] = TRUE ()
+        ),
+        "@headroom_pct", [Headroom %]
+    )
+RETURN
+    MINX ( FILTER ( Candidates, NOT ISBLANK ( [@headroom_pct] ) ), [@headroom_pct] )
+
+// ---- economic capital allocation (fact_allocation) --------------------------------------------
+// fact_allocation holds two views of the same capital: by risk category (99.0% and 99.5% TVaR) and
+// by segment (99.0% TVaR). The measures use one view and one level at a time: the ones selected,
+// otherwise risk category at 99.0%.
+
+Allocated Capital =
+VAR Basis = SELECTEDVALUE ( fact_allocation[allocation_basis], "risk_category" )
+VAR Level = SELECTEDVALUE ( fact_allocation[confidence_label], "99.0%" )
+RETURN
+    CALCULATE (
+        SUM ( fact_allocation[allocated_amount] ),
+        fact_allocation[allocation_basis] = Basis,
+        fact_allocation[confidence_label] = Level
+    )
+
+Standalone Capital =
+VAR Basis = SELECTEDVALUE ( fact_allocation[allocation_basis], "risk_category" )
+VAR Level = SELECTEDVALUE ( fact_allocation[confidence_label], "99.0%" )
+RETURN
+    CALCULATE (
+        SUM ( fact_allocation[standalone_amount] ),
+        fact_allocation[allocation_basis] = Basis,
+        fact_allocation[confidence_label] = Level
+    )
+
+// Share of the diversified total within the same view and level. Format as percentage.
+Allocation Share =
+DIVIDE ( [Allocated Capital], CALCULATE ( [Allocated Capital], REMOVEFILTERS ( fact_allocation[item] ) ) )
+
+// Stand-alone less allocated capital (positive = benefit). At item level it is the item's
+// own reduction from diversification; at total level the total benefit.
+Diversification Benefit =
+[Standalone Capital] - [Allocated Capital]
+
+// Disclosed underwriting income over Euler-allocated capital, by segment. Only segments with a
+// disclosed underwriting income are included (the investments, credit and operational bucket has none).
+Return on Allocated Capital =
+VAR Rows =
+    FILTER (
+        fact_allocation,
+        fact_allocation[allocation_basis] = "segment"
+            && NOT ISBLANK ( fact_allocation[underwriting_income] )
+    )
+RETURN
+    DIVIDE (
+        SUMX ( Rows, fact_allocation[underwriting_income] ),
+        SUMX ( Rows, fact_allocation[allocated_amount] )
+    )
+
+// ---- year-on-year attribution (fact_attribution) ----------------------------------------------
+
+// Change in required capital explained by the driver, Shapley (order-independent). Use with
+// fact_attribution[driver] and one framework.
+Attribution Required Shapley =
+SUM ( fact_attribution[required_shapley] )
+
+Attribution Required Sequential =
+SUM ( fact_attribution[required_sequential] )
+
+// Effect on available / required, in percentage points.
+Attribution Ratio Points Shapley =
+SUM ( fact_attribution[ratio_points_shapley] )
+
+Attribution Ratio Points Sequential =
+SUM ( fact_attribution[ratio_points_sequential] )

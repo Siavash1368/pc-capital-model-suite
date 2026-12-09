@@ -1,0 +1,27 @@
+module_key,module,risk_group,is_total,frameworks
+0,total,total,True,"BSCR, Solvency II, US RBC, BCAR, S&P proxy"
+1,fixed_income,market,False,"BSCR, BCAR"
+2,equity,market,False,"BSCR, BCAR, S&P proxy"
+3,interest_rate,market,False,"BSCR, BCAR"
+4,currency,market,False,BSCR
+5,concentration,market,False,BSCR
+6,credit,credit,False,"BSCR, BCAR"
+7,premium,premium,False,"BSCR, BCAR, S&P proxy"
+8,reserve,reserve,False,"BSCR, BCAR, S&P proxy"
+9,catastrophe,catastrophe,False,"BSCR, BCAR, S&P proxy"
+10,operational,operational,False,"BSCR, Solvency II, US RBC"
+11,market,market,False,Solvency II
+12,counterparty_default,credit,False,Solvency II
+13,life,underwriting,False,Solvency II
+14,health,underwriting,False,Solvency II
+15,non_life,underwriting,False,Solvency II
+16,R0,market,False,US RBC
+17,R1,market,False,US RBC
+18,R2,market,False,US RBC
+19,R3,credit,False,US RBC
+20,R4,reserve,False,US RBC
+21,R5,premium,False,US RBC
+22,Rcat,catastrophe,False,US RBC
+23,business,operational,False,BCAR
+24,bond_credit,market,False,S&P proxy
+25,reinsurer_credit,credit,False,S&P proxy

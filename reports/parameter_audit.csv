@@ -109,3 +109,266 @@ bscr,capital_requirements.calibration,verified,"C18 Schedule IX 'Regulatory capi
 bscr,capital_requirements.bscr_ratio,verified,"D1.15, PDF p.160",True
 bscr,capital_requirements.ecr_ratio,verified,"D1.16, PDF p.160",True
 bscr,capital_requirements.regulatory_action_levels,verified,"D1.18, PDF p.161",True
+bscr,source_verification,verified,docs/bscr_source_verification.md,True
+solvency2,scr.structure,verified,Directive Art. 103,True
+solvency2,scr.confidence_level,verified,"Directive Art. 101(3) (Value-at-Risk of basic own funds, 99.5 % over one year)",True
+solvency2,scr.bscr_correlation,verified,Directive Annex IV point 1 (BSCR = sqrt(sum Corr_ij SCR_i SCR_j)); intangible asset module added by DR Art. 87,True
+solvency2,scr.intangible_asset_factor,verified,DR Art. 203 (SCR_intangible = 0.8 x V_intangibles),True
+solvency2,non_life.module_correlation,verified,DR Art. 114(2)-(3),True
+solvency2,non_life.premium_reserve_multiplier,verified,DR Art. 115 (SCR_nl prem res = 3 x sigma_nl x V_nl),True
+solvency2,non_life.geographical_diversification,verified,"DR Art. 116(2) and, for NSLT health, Art. 147(2) (V_s = (V_prem,s + V_res,s) x (0.75 + 0.25 DIV_s)); Art. 116(7) / 147(7) (DIV_s = 1 or Annex III)",True
+solvency2,non_life.segments,verified,"DR Annex II (segments 1 to 12, in this order)",True
+solvency2,non_life.sigma_premium_gross,verified,"DR Annex II, column 'Standard deviation for gross premium risk of the segment'",True
+solvency2,non_life.sigma_reserve,verified,"DR Annex II, column 'Standard deviation for reserve risk of the segment'",True
+solvency2,non_life.np_adjustment_factor,verified,"DR Art. 117(3) (80 % for segments 1, 4 and 5; 100 % for all other segments)",True
+solvency2,non_life.segment_correlation,verified,"DR Annex IV (CorrS(s,t), referred to in Art. 117(1))",True
+solvency2,non_life.premium_reserve_within_segment_correlation,verified,"DR Art. 117(2) (cross term sigma_prem V_prem sigma_res V_res has coefficient 1, i.e. correlation 0.5)",True
+solvency2,non_life.lapse_shock,verified,DR Art. 118(1) (discontinuance of 40 % of the policies for which discontinuance increases technical provisions),True
+solvency2,non_life.catastrophe.aggregation,verified,DR Art. 119(2),True
+solvency2,non_life.catastrophe.natural_catastrophe_aggregation,verified,DR Art. 120(2),True
+solvency2,non_life.catastrophe.natural_catastrophe_other_regions_premium_factor,verified,"DR Art. 121(9), 122(6), 123(9), 124(9) (L_(peril,other) = factor x (0.5 DIV + 0.5) x P_peril; regions outside Annex XIII; gross premium)",True
+solvency2,non_life.catastrophe.premium_based_diversification,verified,"DR Art. 121(9), 127(2) ((0.5 x DIV + 0.5))",True
+solvency2,non_life.catastrophe.np_property_premium_factor,verified,DR Art. 127(2) (L_npproperty = 2.5 x (0.5 DIV_npproperty + 0.5) x P_property; gross premium of line of business 28),True
+solvency2,non_life.catastrophe.man_made_aggregation,verified,DR Art. 128(2),True
+solvency2,non_life.catastrophe.liability_risk_factor,verified,"DR Annex XI (risk groups 1 to 5); Art. 133(2) (L_(liability,i) = f_i x P_i, gross premium)",True
+solvency2,non_life.catastrophe.liability_correlation,verified,"DR Annex XI, liability risk correlation coefficients; Art. 133(1)",True
+solvency2,non_life.catastrophe.credit_recession_premium_factor,verified,"DR Art. 134(4) (loss of 100 % of premiums earned in the following 12 months in lines of business 9 and 21, gross)",True
+solvency2,non_life.catastrophe.credit_large_default_lgd,verified,"DR Art. 134(2) (default of the two largest exposures, loss-given-default 10 % of the sum insured)",True
+solvency2,non_life.catastrophe.credit_aggregation,verified,DR Art. 134(1),True
+solvency2,non_life.catastrophe.other_cat_risk_factor,verified,"DR Annex XII (groups 1 to 5); Art. 135 (L_other = sqrt((c1 P1 + c2 P2)^2 + (c3 P3)^2 + (c4 P4)^2 + (c5 P5)^2), gross premium)",True
+solvency2,health.module_correlation,verified,DR Art. 144(2)-(3),True
+solvency2,health.nslt_aggregation,verified,DR Art. 145(2),True
+solvency2,health.premium_reserve_multiplier,verified,"DR Art. 146 (SCR_(NSLT,pr) = 3 x sigma_NSLTh x V_NSLTh)",True
+solvency2,health.segments,verified,"DR Annex XIV (segments 1 to 4, in this order)",True
+solvency2,health.sigma_premium_gross,verified,"DR Annex XIV, column 'Standard deviation for gross premium risk of the segment'",True
+solvency2,health.sigma_reserve,verified,"DR Annex XIV, column 'Standard deviation for reserve risk of the segment'",True
+solvency2,health.np_adjustment_factor,verified,DR Art. 148(3) (100 % for all segments of Annex XIV),True
+solvency2,health.segment_correlation,verified,"DR Annex XV (CorrHS(s,t), referred to in Art. 148(1))",True
+solvency2,health.lapse_shock,verified,DR Art. 150(1),True
+solvency2,health.catastrophe_aggregation,verified,DR Art. 160(1),True
+solvency2,market.correlation,verified,DR Art. 164(2)-(3),True
+solvency2,market.correlation_parameter_a,verified,"DR Art. 164(3) (A = 0 where the interest rate requirement is the one for an increase, Art. 165(1)(a); 0.5 in all other cases)",True
+solvency2,market.interest_rate.rule,verified,DR Art. 165(1),True
+solvency2,market.interest_rate.shock_up_by_maturity,verified,DR Art. 166(1) (relative increase of the basic risk-free rate; linear interpolation; 70 % below 1 year; 20 % above 90 years),True
+solvency2,market.interest_rate.shock_up_minimum_absolute,verified,DR Art. 166(2) (increase of at least one percentage point at any maturity),True
+solvency2,market.interest_rate.shock_down_by_maturity,verified,DR Art. 167(1) (relative decrease; linear interpolation; 75 % below 1 year; 20 % above 90 years),True
+solvency2,market.interest_rate.shock_down_negative_rates,verified,DR Art. 167(2) (for negative basic risk-free rates the decrease is nil),True
+solvency2,market.interest_rate.basic_risk_free_curve,to_verify,EIOPA risk-free interest rate term structures at the valuation date (not downloaded); the model uses a flat rate from the assumptions file,False
+solvency2,market.equity.shock,verified,DR Art. 169(1)-(4) (type 1: 39 % + SA; type 2: 49 % + SA; strategic participations and long-term equity: 22 %; infrastructure 30 % + 77 % SA; infrastructure corporate 36 % + 92 % SA),True
+solvency2,market.equity.symmetric_adjustment_weight,verified,DR Art. 169(1)-(4),True
+solvency2,market.equity.type1_other_correlation,verified,DR Art. 168(4) (SCR_equity = sqrt(SCR_equ1^2 + 2 x 0.75 x SCR_equ1 x (SCR_equ2 + SCR_quinf + SCR_quinfc) + (SCR_equ2 + SCR_quinf + SCR_quinfc)^2)),True
+solvency2,market.equity.symmetric_adjustment_formula,verified,DR Art. 172(2) (SA = 1/2 x ((CI - AI)/AI - 8 %)) and Art. 172(4) (not lower than -10 % or higher than 10 %),True
+solvency2,market.equity.symmetric_adjustment_at_valuation_date,to_verify,EIOPA monthly symmetric adjustment publication (not downloaded); the adjustment is an input from the assumptions file,False
+solvency2,market.property.shock,verified,DR Art. 174,True
+solvency2,market.spread.aggregation,verified,DR Art. 175,True
+solvency2,market.spread.duration_floor_years,verified,DR Art. 176(2) and Art. 178(2),True
+solvency2,market.spread.bonds_rated,verified,"DR Art. 176(3) (stress = a + b x (dur - band lower bound), capped at 1 above 20 years; columns 'credit quality step 5 and 6' entered for both steps)",True
+solvency2,market.spread.bonds_unrated,verified,"DR Art. 176(4) (no ECAI assessment, no collateral)",True
+solvency2,market.spread.government_eea_domestic_currency,verified,"DR Art. 180(2) (ECB, Member States' central governments and central banks in domestic currency, multilateral development banks, international organisations: 0 %)",True
+solvency2,market.spread.government_other,verified,"DR Art. 180(3) (central governments and central banks other than Member States', domestic currency; columns '0 and 1' and '5 and 6' entered for both steps)",True
+solvency2,market.spread.covered_bonds,verified,DR Art. 180(1) (covered bonds of credit quality step 0 or 1; above 5 years min(a + 0.5 % x (dur - 5); 1)),True
+solvency2,market.spread.securitisation_senior_sts,verified,DR Art. 178(3) (senior STS securitisation positions with an ECAI assessment),True
+solvency2,market.spread.securitisation_non_senior_sts,verified,DR Art. 178(4) (non-senior STS securitisation positions with an ECAI assessment),True
+solvency2,market.spread.securitisation_other_b,verified,"DR Art. 178(8) (securitisation positions not covered by paragraphs 3 to 7, with an ECAI assessment: stress = min(b x dur; 1))",True
+solvency2,market.spread.securitisation_unrated_other,verified,DR Art. 178(9) (positions not covered by paragraphs 3 to 8: 100 %),True
+solvency2,market.currency.shock,verified,"DR Art. 188(2)-(4) (larger of a 25 % increase and a 25 % decrease of each foreign currency against the local currency; sum over currencies, Art. 188(1))",True
+solvency2,market.concentration.aggregation,verified,"DR Art. 183(1)-(2), Art. 184(1)",True
+solvency2,market.concentration.relative_excess_exposure_threshold,verified,DR Art. 185 (by weighted average credit quality step),True
+solvency2,market.concentration.risk_factor,verified,DR Art. 186(1),True
+solvency2,market.concentration.unrated_default_credit_quality_step,verified,"DR Art. 182(11) (exposures without an assigned step: credit quality step 5; 3.82 for unrated credit institutions and equivalent third-country insurers, Art. 182(9)-(10))",True
+solvency2,counterparty_default.aggregation,verified,"DR Art. 189(1) (SCR_def = sqrt(SCR_def,1^2 + 1.5 x SCR_def,1 x SCR_def,2 + SCR_def,2^2))",True
+solvency2,counterparty_default.probability_of_default_by_cqs,verified,DR Art. 199(2),True
+solvency2,counterparty_default.probability_of_default_unrated,verified,"DR Art. 199(7), 199(6), 199(9)",True
+solvency2,counterparty_default.probability_of_default_unrated_insurer_by_solvency_ratio,verified,DR Art. 199(3) (unrated EEA (re)insurer meeting its MCR; linear interpolation),True
+solvency2,counterparty_default.type1.thresholds_and_multipliers,verified,DR Art. 200(1)-(3) (3 sigma if sigma <= 7 % of total LGD; 5 sigma if <= 20 %; otherwise total LGD),True
+solvency2,counterparty_default.type1.variance,verified,"DR Art. 201(2)-(3) (V_inter = sum_(j,k) PD_k(1-PD_k)PD_j(1-PD_j)/(1.25(PD_k+PD_j) - PD_k PD_j) TLGD_j TLGD_k; V_intra = sum_j 1.5 PD_j(1-PD_j)/(2.5 - PD_j) sum_(PD_j) LGD_i^2)",True
+solvency2,counterparty_default.type1.lgd_reinsurance,verified,DR Art. 192(2) (LGD = max[50 % x (Recoverables + 50 % x RM_re) - F x Collateral; 0]; 90 % instead of 50 % where 60 % or more of the counterparty's assets are subject to collateral arrangements),True
+solvency2,counterparty_default.type1.lgd_collateral_factor,verified,DR Art. 197(7) (factor F),True
+solvency2,counterparty_default.type1.lgd_derivative,verified,DR Art. 192(3b) (LGD = max(90 % x (Derivative + 50 % x RM_fin) - 50 % x F''' x Value; 0)),True
+solvency2,counterparty_default.type1.lgd_cash_at_bank,verified,DR Art. 192(6) (loss-given-default equal to the value of the exposure),True
+solvency2,counterparty_default.type2.factors,verified,DR Art. 202,True
+solvency2,operational.bscr_cap,verified,DR Art. 204(1) (SCR_Operational = min(0.3 x BSCR; Op) + 0.25 x Exp_ul); Directive Art. 107(3),True
+solvency2,operational.unit_linked_expense_factor,verified,DR Art. 204(1),True
+solvency2,operational.premium_factors,verified,DR Art. 204(3) (gross earned premiums of the last 12 months; growth terms above 1.2 x the premiums of the 12 months before),True
+solvency2,operational.provision_factors,verified,"DR Art. 204(4) (technical provisions without risk margin, gross of reinsurance)",True
+solvency2,operational.basic_requirement,verified,DR Art. 204(2),True
+solvency2,loss_absorbing_capacity.deferred_taxes,verified,"DR Art. 207(1), (2a), (4)",True
+solvency2,loss_absorbing_capacity.technical_provisions,verified,DR Art. 206(1),True
+naic_rbc_pc,lines_of_business.schedule_p_lines,verified,"Underwriting Risk PR017-PR018 narrative, PDF p.37; column headings of PR017 and PR018, PDF p.86-89",True
+naic_rbc_pc,lines_of_business.count,verified,PDF p.37 ('each of 19 major lines of business'),True
+naic_rbc_pc,lines_of_business.accident_and_health_threshold,verified,PDF p.37 and p.41: a company writing 5 percent or more of its premiums in the A&H lines in the current or either of the two preceding years must complete the health pages PR019-PR026 and the Schedule P adjustment,True
+naic_rbc_pc,r0.affiliated_insurers_rule,to_verify,"PR003-PR005, PDF p.17-22 and p.72-74; R0 lines (1)-(8) on PR030, PDF p.105",False
+naic_rbc_pc,r0.off_balance_sheet_factors,verified,"PR014 Off-Balance Sheet Items and Other Items, lines (1)-(17), PDF p.83; narrative PDF p.33-34",True
+naic_rbc_pc,r0.deferred_tax_asset_factors,verified,"PR014 lines (18)-(20) and footnote, PDF p.83; narrative lines (19) and (20), PDF p.34 ('placed outside of the covariance adjustment')",True
+naic_rbc_pc,r0.composition,verified,"PR030 lines (1)-(14), PDF p.105",True
+naic_rbc_pc,r1.bond_factors_by_naic_designation,verified,"PR006 Bonds, lines (1)-(26), PDF p.75",True
+naic_rbc_pc,r1.bond_size_factor_tiers,verified,"PR006 Bond Size Factor, PDF p.23 (first 10 issuers x 7.8, next 90 x 1.75, next 100 x 1.0, next 300 x 0.8, over 500 x 0.75)",True
+naic_rbc_pc,r1.bond_size_factor_neutral_issuers,verified,PDF p.23 ('The bond factors assume a portfolio of 802 issuers'),True
+naic_rbc_pc,r1.bond_size_factor_default_when_blank,verified,"PR006 line (29) of the blank form, PDF p.75; PDF p.23 (blank issuer count is treated as fewer than 10 issuers)",True
+naic_rbc_pc,r1.cash_factor,verified,"PR009 Miscellaneous Assets line (3), PDF p.78; narrative PDF p.25",True
+naic_rbc_pc,r1.cash_equivalents_factor,verified,"PR009 line (7), net cash equivalents excluding bonds and exempt money market funds, PDF p.78",True
+naic_rbc_pc,r1.other_short_term_investments_factor,verified,"PR009 line (10), PDF p.78; narrative PDF p.25",True
+naic_rbc_pc,r1.mortgage_loans_factor,verified,"PR008 Other Long-Term Assets lines (8)-(9), PDF p.77; narrative PDF p.24",True
+naic_rbc_pc,r1.collateral_loans_factor,verified,"PR009 line (13), PDF p.78",True
+naic_rbc_pc,r1.rating_to_naic_designation,to_verify,NOT in this document. Mapping of rating-agency letter grades to NAIC designation categories is set by the Purposes and Procedures Manual of the NAIC Investment Analysis Office; the middle notch of each letter grade is used here,True
+naic_rbc_pc,r1.composition,verified,"PR030 lines (15)-(26), PDF p.105",True
+naic_rbc_pc,r2.unaffiliated_common_stock_factor,verified,"PR007 Unaffiliated Preferred and Common Stock line (11), PDF p.76; narrative PDF p.24",True
+naic_rbc_pc,r2.unaffiliated_preferred_stock_factors_by_naic_designation,verified,"PR007 lines (1)-(6), PDF p.76",True
+naic_rbc_pc,r2.real_estate_factor,verified,"PR008 lines (1)-(6), PDF p.77; narrative PDF p.24",True
+naic_rbc_pc,r2.schedule_ba_factor,verified,"PR008 line (19), Schedule BA assets excluding collateral loans, LIHTC and WCFI, PDF p.77; narrative PDF p.24",True
+naic_rbc_pc,r2.miscellaneous_asset_factors,verified,"PR009 lines (1), (2) and (14), PDF p.78",True
+naic_rbc_pc,r2.composition,verified,"PR031 lines (27)-(50), PDF p.106",True
+naic_rbc_pc,asset_concentration.rule,verified,"PR011 Asset Concentration narrative, PDF p.27-28",True
+naic_rbc_pc,asset_concentration.additional_factors,verified,"PR011 lines (1)-(32), PDF p.80",True
+naic_rbc_pc,r3.reinsurance_recoverable_stress_factor,verified,"PR012 Credit Risk for Receivables narrative, PDF p.28 ('multiplied by 120% to stress the recoverable balance')",True
+naic_rbc_pc,r3.reinsurer_rating_categories,verified,"Reinsurer Designation Equivalent Rating Category table, PDF p.29",True
+naic_rbc_pc,r3.reinsurance_factors_collateralized,verified,"Reinsurer Designation Equivalent Rating Category and Corresponding Factors, 'Collateralized Amounts Factors' row, PDF p.29",True
+naic_rbc_pc,r3.reinsurance_factors_uncollateralized,verified,"Reinsurer Designation Equivalent Rating Category and Corresponding Factors, 'Uncollateralized Amounts Factors' row, PDF p.29",True
+naic_rbc_pc,r3.reinsurance_exempt_cessions,verified,"PR012 narrative, PDF p.28",True
+naic_rbc_pc,r3.other_receivable_factors,verified,"PR012 lines (3)-(7), PDF p.81; narrative PDF p.29",True
+naic_rbc_pc,r3.embedded_operational_risk_removed,verified,"July 2022 newsletter, PDF p.3 (proposal 2021-14-P removed the embedded 2% operational risk from the R3 credit risk component, adopted 28 March 2022)",True
+naic_rbc_pc,r3.composition,verified,"PR031 lines (51)-(55), PDF p.106",True
+naic_rbc_pc,r4.industry_average_development,verified,"PR017 line (1), PDF p.86-87 (page images checked); also July 2022 newsletter, PDF p.4",True
+naic_rbc_pc,r4.industry_loss_and_expense_rbc_pct,verified,"PR017 line (4), PDF p.86-87 (page images checked)",True
+naic_rbc_pc,r4.adjustment_for_investment_income,verified,"PR017 line (8), PDF p.86-87 (page images checked); basis (5 percent interest rate) PDF p.38",True
+naic_rbc_pc,r4.company_experience_weight,verified,"PR017 line (5): company RBC % = (4) x (3) x 0.5 + (4) x 0.5, PDF p.86; narrative PDF p.38",True
+naic_rbc_pc,r4.company_development_cap,verified,"PR017 line 02 narrative, PDF p.37 ('capped at 400 percent')",True
+naic_rbc_pc,r4.base_charge_formula,verified,"PR017 line (9), PDF p.86; narrative PDF p.38",True
+naic_rbc_pc,r4.loss_sensitive_discount_direct,verified,"PR017 lines 10 and 12 narrative, PDF p.38-39",True
+naic_rbc_pc,r4.loss_sensitive_discount_assumed,verified,"PR017 lines 11 and 12 narrative, PDF p.38-39",True
+naic_rbc_pc,r4.loss_concentration_factor_base,verified,"PR017 line 14 narrative, PDF p.39: LCF = 0.700 + 0.300 x (reserve of largest Schedule P line / total reserves)",True
+naic_rbc_pc,r4.loss_concentration_factor_slope,verified,"PR017 line 14 narrative, PDF p.39",True
+naic_rbc_pc,r4.health_claim_reserves_factor,verified,"PR024 Health Claim Reserves lines (1)-(2), PDF p.95; narrative PDF p.59. Line (5) multiplies by the PR017 loss concentration factor",True
+naic_rbc_pc,r4.composition,verified,"PR032 lines (56)-(60), PDF p.107",True
+naic_rbc_pc,r5.industry_average_loss_and_lae_ratio,verified,"PR018 line (1), PDF p.88-89 (page images checked); also July 2022 newsletter, PDF p.4",True
+naic_rbc_pc,r5.industry_rbc_loss_and_lae_ratio,verified,"PR018 line (4), PDF p.88-89 (page images checked)",True
+naic_rbc_pc,r5.adjustment_for_investment_income,verified,"PR018 line (7), PDF p.88-89 (page images checked); basis (5 percent interest rate) PDF p.40",True
+naic_rbc_pc,r5.catastrophe_lines,verified,"July 2022 newsletter, PR018 table, lines marked '* Cat Lines', PDF p.4",True
+naic_rbc_pc,r5.company_experience_weight,verified,"PR018 line (5): company RBC loss and LAE ratio = (3) x (4) x 0.5 + (4) x 0.5, PDF p.88; narrative PDF p.40",True
+naic_rbc_pc,r5.accident_year_loss_ratio_cap,verified,"PR018 line 02 narrative, PDF p.39 ('capped at 300 percent')",True
+naic_rbc_pc,r5.underwriting_expense_ratio_cap,verified,"PR018 line 06 narrative, PDF p.40 (other underwriting expenses incurred / net written premium; floored at zero, capped at 400 percent)",True
+naic_rbc_pc,r5.base_charge_formula,verified,"PR018 line (9), PDF p.88; narrative PDF p.40",True
+naic_rbc_pc,r5.loss_sensitive_discount_direct,verified,"PR018 lines 10 and 12 narrative, PDF p.40",True
+naic_rbc_pc,r5.loss_sensitive_discount_assumed,verified,"PR018 lines 11 and 12 narrative, PDF p.40",True
+naic_rbc_pc,r5.premium_concentration_factor_base,verified,"PR018 line 14 narrative, PDF p.40: PCF = 0.700 + 0.300 x (NWP of largest Schedule P line / total NWP, U&I Exhibit Part 1B line 35)",True
+naic_rbc_pc,r5.premium_concentration_factor_slope,verified,"PR018 line 14 narrative, PDF p.40",True
+naic_rbc_pc,r5.health_premium_factors,verified,"PR019 Health Premiums lines (4), (6), (9), (11), (13), (25) and footnote on line (9), PDF p.90",True
+naic_rbc_pc,r5.composition,verified,"PR032 lines (61)-(65), PDF p.107",True
+naic_rbc_pc,growth_risk.threshold,verified,"PR016 Excessive Premium Growth narrative, PDF p.36; line (12), PDF p.85",True
+naic_rbc_pc,growth_risk.annual_growth_rate_cap,verified,PDF p.36 ('Each individual year's growth rate is capped at 40 percent'),True
+naic_rbc_pc,growth_risk.rbc_average_growth_rate_cap,verified,"PR016 line (12): selected average growth rate - 10%, capped to fall between 0% and 30%, PDF p.85",True
+naic_rbc_pc,growth_risk.reserve_charge_multiplier,verified,PDF p.36: excess growth x 0.45 applied to net loss and LAE reserves (Schedule P Part 1 Summary),True
+naic_rbc_pc,growth_risk.premium_charge_multiplier,verified,PDF p.36: excess growth x 0.225 applied to net written premiums,True
+naic_rbc_pc,growth_risk.missing_year_growth_rate,verified,"PDF p.36: when only three (two) years of gross written premium are available, 40 percent is assigned to the missing growth rate; start-up default 40 percent",True
+naic_rbc_pc,growth_risk.basis,verified,"PDF p.36; PR016 lines (1)-(11), PDF p.85",True
+naic_rbc_pc,rcat.perils_in_charge,verified,"PR027 line (4): Rcat = SQRT(L(1)^2 + L(2)^2), PDF p.101; narrative PDF p.62 ('the catastrophe risk charge is for earthquake and hurricane risks only')",True
+naic_rbc_pc,rcat.perils_informational_only,verified,"PR027C heading and PR027 lines (3) and (4a), PDF p.100-101; July 2022 newsletter, PDF p.3 (proposal 2021-17-CR)",True
+naic_rbc_pc,rcat.later_edition_perils,to_verify,Not in the 2022 edition,False
+naic_rbc_pc,rcat.return_period_years,verified,"PR027A/PR027B lines (6)-(7) reference line (2) 'Worst Year in 100', PDF p.98-99; narrative PDF p.61",True
+naic_rbc_pc,rcat.net_modeled_loss_factor,verified,"PR027A/PR027B line (6), PDF p.98-99; column (7) narrative, PDF p.63",True
+naic_rbc_pc,rcat.contingent_credit_risk_factor,verified,"PR027A/PR027B line (7), applied to ceded amounts recoverable less ceded amounts with zero credit risk charge, PDF p.98-99; PDF p.63",True
+naic_rbc_pc,rcat.basis,verified,PDF p.61-63,True
+naic_rbc_pc,rcat.exemption_rule,verified,PDF p.62,True
+naic_rbc_pc,rcat.aggregation,verified,"PR027 line (4), PDF p.101",True
+naic_rbc_pc,covariance.formula,verified,"PR032 line (67), PDF p.107; narrative PR030-PR032, PDF p.65",True
+naic_rbc_pc,covariance.reinsurance_half_credit_rule,verified,"PR031 lines (51)-(53), PDF p.106; PR032 line (56), PDF p.107; narrative PDF p.65",True
+naic_rbc_pc,covariance.reinsurance_half_credit_share,verified,"PR031 line (52), PDF p.106",True
+naic_rbc_pc,covariance.operational_risk_factor,verified,"PR032 line (68): basic operational risk = 0.030 x L(67), PDF p.107; narrative PDF p.66",True
+naic_rbc_pc,covariance.total_rbc,verified,"PR032 line (71), PDF p.107",True
+naic_rbc_pc,covariance.authorized_control_level_factor,verified,"PR032 line (72): ACL RBC including basic operational risk = 0.5 x L(71), PDF p.107; narrative PDF p.66; preamble par. 5, PDF p.11",True
+naic_rbc_pc,action_levels.multiples_of_authorized_control_level,verified,"PR034 Comparison of Total Adjusted Capital to Risk-Based Capital lines (2)-(5), PDF p.109",True
+naic_rbc_pc,action_levels.order,verified,"PR034 narrative, PDF p.66",True
+naic_rbc_pc,action_levels.boundary_convention,to_verify,"NOT stated in this document (PR034 says the level is calculated automatically; PDF p.66 says 'None' means total adjusted capital exceeds the minimum). The inequalities are in the Risk-Based Capital (RBC) for Insurers Model Act (#312), not transcribed here",True
+naic_rbc_pc,action_levels.trend_test,verified,"PR033 Trend Test line (15) and footnotes, PDF p.108",True
+naic_rbc_pc,action_levels.typical_outcome,verified,PDF p.66 ('98.5 percent of insurers usually fit into' the None category),True
+naic_rbc_pc,total_adjusted_capital.formula,verified,"PR029 Calculation of Total Adjusted Capital lines (1)-(14), PDF p.104; narrative PDF p.64-65",True
+naic_rbc_pc,total_adjusted_capital.no_affiliates_case,verified,PDF p.65,True
+naic_rbc_pc,total_adjusted_capital.ratio_definition,verified,"PR033 lines (1)-(3), PDF p.108",True
+am_best_bcar,formula.bcar,verified,"AM Best, Understanding Global BCAR (16 Jul 2026), Exhibit B.1, PDF p.3; AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), Exhibit B.1, PDF p.3; AM Best, Best's Credit Rating Methodology (29 Aug 2024), Exhibit B.3, PDF p.35",True
+am_best_bcar,formula.confidence_levels,verified,"AM Best, Understanding Global BCAR (16 Jul 2026), 'Value at Risk (VaR)', PDF p.8; AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), PDF p.9",True
+am_best_bcar,formula.erm_tail_level,verified,"AM Best, Understanding Global BCAR (16 Jul 2026), PDF p.8",True
+am_best_bcar,formula.components,verified,"AM Best, Understanding Global BCAR (16 Jul 2026), Exhibit B.2, PDF p.4; AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), Exhibit B.3, PDF p.5",True
+am_best_bcar,formula.net_required_capital,verified,"AM Best, Understanding Global BCAR (16 Jul 2026), Exhibit B.3, PDF p.4; AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), Exhibit B.4, PDF p.5",True
+am_best_bcar,formula.credit_share_added_to_reserves,verified,"AM Best, Understanding Global BCAR (16 Jul 2026), Exhibit B.3, PDF p.4",True
+am_best_bcar,formula.outside_square_root,verified,"AM Best, Understanding Global BCAR (16 Jul 2026), 'Covariance', PDF p.5; AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), PDF p.6",True
+am_best_bcar,assessment.guide,verified,"AM Best, Understanding Global BCAR (16 Jul 2026), Exhibit B.7, PDF p.9; AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), Exhibit B.8, PDF p.9; AM Best, Best's Credit Rating Methodology (29 Aug 2024), Exhibit B.4, PDF p.36",True
+am_best_bcar,assessment.stressed_tolerance,verified,"AM Best, Catastrophe Analysis in Best's Credit Ratings (27 Feb 2026), Exhibit C.2, PDF p.6",True
+am_best_bcar,fixed_income.bond_factors_by_rating_and_maturity,verified,"AM Best, Understanding Global BCAR (16 Jul 2026), Appendix 1, PDF p.30-31 (identical table in AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), Appendix 1, PDF p.39-40)",True
+am_best_bcar,fixed_income.aaa_sovereign_factor,verified,"AM Best, Understanding Global BCAR (16 Jul 2026), 'Government Bonds', PDF p.11",True
+am_best_bcar,fixed_income.government_bucket_factor,approximated,"AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), Exhibit C.3 (sample rating unit, row 'U.S. Gov't.'), PDF p.16",True
+am_best_bcar,fixed_income.cash_factor,verified,"AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), 'Cash and Short-Term Investments', PDF p.12",True
+am_best_bcar,fixed_income.short_term_investment_factor,verified,"AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), 'Cash and Short-Term Investments', PDF p.12",True
+am_best_bcar,fixed_income.spread_of_risk_factor,verified,"AM Best, Understanding Global BCAR (16 Jul 2026), 'Spread of Risk Factor Adjustment', PDF p.14",True
+am_best_bcar,fixed_income.country_investment_class_relativities,to_verify,"AM Best, Understanding Global BCAR (16 Jul 2026), PDF p.10 (classes CIC I-V described, relativities not printed)",False
+am_best_bcar,equity.common_stock_baseline,verified,"AM Best, Understanding Global BCAR (16 Jul 2026), Exhibit C.1 (MSCI Global Equity Index basis), PDF p.11",True
+am_best_bcar,equity.common_stock_baseline_us,verified,"AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), Exhibit C.2 (S&P 500, Beta 1.00), PDF p.12",True
+am_best_bcar,equity.other_investments_multiplier,verified,"AM Best, Understanding Global BCAR (16 Jul 2026), 'Other Investments', PDF p.12; AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), PDF p.14",True
+am_best_bcar,equity.affiliate_baseline_charge,verified,"AM Best, Understanding Global BCAR (16 Jul 2026), 'Investment in Affiliates', PDF p.12-13",True
+am_best_bcar,interest_rate.rate_rise,verified,"AM Best, Understanding Global BCAR (16 Jul 2026), 'B3 Interest Rate Risk', PDF p.15; AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), PDF p.17",True
+am_best_bcar,interest_rate.minimum_exposure_percentage,verified,"AM Best, Understanding Global BCAR (16 Jul 2026), PDF p.15; AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), Exhibit C.4, PDF p.18",True
+am_best_bcar,interest_rate.exposure_return_period_years,verified,"AM Best, Understanding Global BCAR (16 Jul 2026), PDF p.15",True
+am_best_bcar,credit.reinsurance_factors_by_icr_and_year,verified,"AM Best, Understanding Global BCAR (16 Jul 2026), Appendix 2, PDF p.32-33",True
+am_best_bcar,credit.receivables_factor,verified,"AM Best, Understanding Global BCAR (16 Jul 2026), 'Agents' Balances and Other Receivables', PDF p.18; AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), PDF p.20-21",True
+am_best_bcar,credit.collateral_credit_cap,verified,"AM Best, Understanding Global BCAR (16 Jul 2026), 'Other Forms of Collateral', PDF p.17",True
+am_best_bcar,credit.ceded_leverage_dependence_charges,verified,"AM Best, Understanding Global BCAR (16 Jul 2026), 'Reinsurance Dependence', PDF p.17-18",True
+am_best_bcar,credit.industry_recoverables_to_capital_benchmark,to_verify,"AM Best, Understanding Global BCAR (16 Jul 2026), PDF p.17 ('displayed in the BCAR model')",False
+am_best_bcar,reserve.baseline_factors_by_size_and_line,verified,"AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), Appendix 4, PDF p.44",True
+am_best_bcar,reserve.large_size_threshold_usd_m,verified,"AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), Appendix 3, PDF p.43",True
+am_best_bcar,reserve.line_correlation,verified,"AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), Exhibit C.7, PDF p.26",True
+am_best_bcar,reserve.correlation_size_adjustment,to_verify,"AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), PDF p.27",False
+am_best_bcar,reserve.growth_thresholds,to_verify,"AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), Exhibit C.8, PDF p.28; AM Best, Understanding Global BCAR (16 Jul 2026), Exhibit C.2, PDF p.21 (examples only; current industry thresholds not stated)",False
+am_best_bcar,reserve.discount_rate,verified,"AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), PDF p.24; AM Best, Understanding Global BCAR (16 Jul 2026), PDF p.19",True
+am_best_bcar,reserve.discount_factor_by_line,approximated,"AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), Exhibit C.6 (sample rating unit, column 'Discount Factor'), PDF p.25",True
+am_best_bcar,reserve.stability_factor_range,verified,"AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), PDF p.26; AM Best, Understanding Global BCAR (16 Jul 2026), PDF p.20",True
+am_best_bcar,reserve.reserve_deficiency_factor,to_verify,"AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), 'Reserve Equity Adjustments', PDF p.23 (AM Best's own view of each rating unit; not published)",False
+am_best_bcar,premium.baseline_factors_by_size_and_line,verified,"AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), Appendix 5, PDF p.45",True
+am_best_bcar,premium.large_size_threshold_usd_m,verified,"AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), Appendix 3, PDF p.43",True
+am_best_bcar,premium.line_correlation,verified,"AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), Exhibit C.10, PDF p.32",True
+am_best_bcar,premium.correlation_size_adjustment,to_verify,"AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), PDF p.32",False
+am_best_bcar,premium.growth_thresholds,to_verify,"AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), Exhibit C.8, PDF p.28; AM Best, Understanding Global BCAR (16 Jul 2026), Exhibit C.2, PDF p.21 (examples only; current industry thresholds not stated)",False
+am_best_bcar,premium.profitability_factor_range,verified,"AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), PDF p.29; AM Best, Understanding Global BCAR (16 Jul 2026), PDF p.23",True
+am_best_bcar,premium.underwriting_cycle_factor,to_verify,"AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), PDF p.30 (described, not printed)",False
+am_best_bcar,non_life_factors_global.baseline_factors_by_line,to_verify,"AM Best, Understanding Global BCAR (16 Jul 2026), 'Non-Life Reserves Capital Factors' PDF p.20 and 'Non-Life Premiums Capital Factors' PDF p.23 (method described, no table printed)",False
+am_best_bcar,business_risk.off_balance_sheet_factor,verified,"AM Best, Understanding Global BCAR (16 Jul 2026), 'B7 Business Risk', PDF p.25; AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), PDF p.32",True
+am_best_bcar,catastrophe.return_period_by_level,verified,"AM Best, Understanding Global BCAR (16 Jul 2026), Exhibit C.3, PDF p.27; AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), Exhibit C.12, PDF p.34",True
+am_best_bcar,catastrophe.pml_basis,verified,"AM Best, Understanding Global BCAR (16 Jul 2026), 'B8 Catastrophe Risk', PDF p.26; AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), PDF p.34",True
+am_best_bcar,catastrophe.stress_test,verified,"AM Best, Understanding Global BCAR (16 Jul 2026), 'Stress Test Adjustments', PDF p.28; AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), PDF p.37; AM Best, Catastrophe Analysis in Best's Credit Ratings (27 Feb 2026), 'BCAR Stress Test', PDF p.5",True
+am_best_bcar,available_capital.components,verified,"AM Best, Understanding Global BCAR (16 Jul 2026), Exhibit B.4, PDF p.6",True
+am_best_bcar,available_capital.goodwill_and_intangibles_deduction,verified,"AM Best, Available Capital and Insurance Holding Company Analysis (18 Sep 2025), 'Goodwill & Other Intangibles', PDF p.22",True
+am_best_bcar,available_capital.unearned_premium_equity_under_us_gaap,verified,"AM Best, Available Capital and Insurance Holding Company Analysis (18 Sep 2025), 'Unearned Premium Equity', PDF p.20",True
+am_best_bcar,available_capital.loss_reserve_equity,verified,"AM Best, Available Capital and Insurance Holding Company Analysis (18 Sep 2025), 'Loss Reserve Equity', PDF p.21; AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), PDF p.35 and Exhibits B.2/C.6, PDF p.4 and p.25",True
+am_best_bcar,available_capital.fixed_income_equity_caps,verified,"AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), PDF p.36",True
+am_best_bcar,available_capital.hybrid_equity_credit_limit,verified,"AM Best, Understanding Global BCAR (16 Jul 2026), 'Hybrid Instruments', PDF p.27; AM Best, Available Capital and Insurance Holding Company Analysis (18 Sep 2025), PDF p.3-4",True
+am_best_bcar,available_capital.surplus_note_equity_credit_max,verified,"AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), PDF p.36",True
+am_best_bcar,available_capital.tax_rate_basis,verified,"AM Best, Understanding Global BCAR (16 Jul 2026), PDF p.27; AM Best, Understanding BCAR for US Property/Casualty Insurers (25 Jun 2026), PDF p.35",True
+am_best_bcar,available_capital.deferred_tax_asset_treatment,to_verify,not addressed in the five AM Best documents read,False
+am_best_bcar,available_capital.equity_credit_for_reference_company_instruments,to_verify,"AM Best, Available Capital and Insurance Holding Company Analysis (18 Sep 2025), Section B, PDF p.5-12 (instrument-by-instrument assessment; AM Best's result is not published)",False
+am_best_bcar,published_result.reference_company_assessment_ye2025,verified,"AM Best press release of 16 Apr 2026, 'AM Best Upgrades Credit Ratings of SiriusPoint Ltd. and Its Subsidiaries', as reproduced in data/raw/docs/ambest_siriuspoint_rating_action_2026-04-16_bernews.html",True
+am_best_bcar,published_result.reference_company_bcar_scores,to_verify,AM Best publishes BCAR scores in Best's Credit Reports (subscription); not obtained,False
+sp_capital,confidence_levels,to_verify,Task specification for this module (claimed levels of the 2023 criteria); S&P criteria article not readable,True
+sp_capital,catastrophe_metric_by_level,approximated,pccap/engines/cat.py summary(): annual aggregate exceedance loss of the synthetic event set at the matching return period,True
+sp_capital,sp_charge_tables.non_life_premium_risk,to_verify,S&P criteria article (URL in meta); not readable,False
+sp_capital,sp_charge_tables.non_life_reserve_risk,to_verify,S&P criteria article (URL in meta); not readable,False
+sp_capital,sp_charge_tables.natural_catastrophe_risk,to_verify,S&P criteria article (URL in meta); not readable,False
+sp_capital,sp_charge_tables.bond_credit_risk,to_verify,S&P criteria article (URL in meta); not readable,False
+sp_capital,sp_charge_tables.equity_risk,to_verify,S&P criteria article (URL in meta); not readable,False
+sp_capital,sp_charge_tables.reinsurer_counterparty_risk,to_verify,S&P criteria article (URL in meta); not readable,False
+sp_capital,sp_charge_tables.diversification_and_correlations,to_verify,S&P criteria article (URL in meta); not readable,False
+sp_capital,sp_charge_tables.total_adjusted_capital_definition,to_verify,S&P criteria article (URL in meta); not readable,False
+sp_capital,reserve_risk.distribution,approximated,Modelling choice of this repository (same form as pccap/analysis/reserve_study.py _lognormal_factor),True
+sp_capital,reserve_risk.cov_ultimate_industry,approximated,"data/processed/reserve_risk_params.csv, column cov_ultimate_mack (Mack standard error of the industry triangle / reserve; CAS Schedule P, two releases)",True
+sp_capital,reserve_risk.cov_one_year_industry,approximated,"data/processed/reserve_risk_params.csv, column cov_one_year_mw (Merz-Wuthrich one-year standard error / reserve)",True
+sp_capital,reserve_risk.cov_ultimate_company_median,approximated,"data/processed/reserve_risk_params.csv, column median_company_cov_ultimate (median over single companies of Mack CoV)",True
+sp_capital,reserve_risk.one_year_share_of_ultimate,approximated,"data/processed/reserve_risk_params.csv, column one_year_share_of_ultimate",True
+sp_capital,premium_risk.distribution,approximated,Modelling choice of this repository (same form as pccap/engines/premium.py lognormal_excess),True
+sp_capital,premium_risk.mean_loss_ratio,approximated,"data/processed/premium_risk_params.csv, column mean_loss_ratio (CAS Schedule P, net incurred at lag 10 / net earned premium)",True
+sp_capital,premium_risk.sd_loss_ratio_industry,approximated,"data/processed/premium_risk_params.csv, column sd_industry (standard deviation of the industry accident-year loss ratio)",True
+sp_capital,premium_risk.sd_loss_ratio_company_median,approximated,"data/processed/premium_risk_params.csv, column sd_company_median",True
+sp_capital,proxy_scaling.reference_tvar_level,approximated,"config/frameworks/bscr.yaml capital_requirements.calibration ('99.0% TVaR over a one-year time horizon', BMA handbook C18, PDF p.110)",True
+sp_capital,proxy_scaling.factor_cap,approximated,Modelling choice: a scaled factor cannot exceed 100% of the exposure,True
+sp_capital,bond_credit_risk.base_factors_by_class_and_rating,approximated,"BMA Group Solvency Requirement Amendment Rules 2024, Schedule I, Table 1A (copied from config/frameworks/bscr.yaml fixed_income_risk.capital_factors_by_class_and_rating)",True
+sp_capital,equity_risk.base_shocks_by_class,approximated,"BMA Group Solvency Requirement Amendment Rules 2024, Schedule I, Table 2B (copied from config/frameworks/bscr.yaml equity_risk.shocks_by_class)",True
+sp_capital,reinsurer_credit_risk.base_factors_by_rating,approximated,"BMA Group Solvency Requirement Amendment Rules 2024, Schedule I, Table 8A (copied from config/frameworks/bscr.yaml credit_risk.capital_factors_reinsurance_by_bscr_rating)",True
+sp_capital,correlation_matrices.market,approximated,"BMA handbook D1.4 Table B, fixed income / equity entry (config/frameworks/bscr.yaml correlation_matrices.market_risk)",True
+sp_capital,correlation_matrices.p_and_c,approximated,BMA handbook D1.5 Table C (config/frameworks/bscr.yaml correlation_matrices.p_and_c_risk),True
+sp_capital,correlation_matrices.top_level,approximated,BMA handbook D1.3 Table A (config/frameworks/bscr.yaml correlation_matrices.basic_bscr),True
