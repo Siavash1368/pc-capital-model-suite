@@ -1,0 +1,7 @@
+line,accident_years,companies,mean_loss_ratio,sd_industry,sd_company_median,factor_995_industry,factor_995_company
+comauto,20,56,0.6650,0.0886,0.1276,0.2626,0.4008
+medmal,20,17,0.8161,0.1798,0.2574,0.5801,0.9043
+othliab,20,63,0.5908,0.0969,0.1573,0.2961,0.5295
+ppauto,20,110,0.7056,0.0750,0.0971,0.2163,0.2890
+prodliab,20,3,0.3462,0.1388,0.2734,0.5226,1.2866
+wkcomp,19,42,0.6401,0.1358,0.1721,0.4350,0.5808

@@ -1,0 +1,18 @@
+item,amount
+fixed_income,70.7843
+equity,116.1750
+interest_rate,105.8640
+currency,93.2775
+concentration,0.0000
+credit,127.4004
+premium,523.0926
+reserve,847.3393
+catastrophe,224.8373
+operational,63.5743
+sum of stand-alone charges,2172.3447
+diversification,-837.2834
+BSCR,1335.0613
+MSM (disclosed),547.8000
+"ECR = max(MSM, BSCR)",1335.0613
+available capital (disclosed),2835.8000
+ECR ratio,2.1241

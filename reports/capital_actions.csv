@@ -1,0 +1,5 @@
+action,ecr_before,ecr_after,change_in_ecr,change_in_available,ratio_before,ratio_after,capital_released_at_base_ratio,reserve_charge_change,premium_charge_change,credit_charge_change,annual_margin_given_up,cost_of_capital_saved
+"20% quota share, re_casualty",1474.4548,1450.1761,-24.2788,0.0000,2.3190,2.3579,56.3031,0.0000,-36.4152,1.5708,5.0473,5.6303
+LPT of corporate_runoff reserves,1474.4548,1339.9252,-134.5296,-18.9765,2.3190,2.5377,293.0012,-159.7802,0.0000,2.1379,,
+dividend / buyback of 200,1474.4548,1474.4548,0.0000,-200.0000,2.3190,2.1834,-200.0000,0.0000,0.0000,0.0000,,
+acquisition of a casualty book,1474.4548,1618.9152,144.4603,-60.0000,2.3190,2.0750,-395.0074,104.9188,74.4937,0.0000,,

@@ -1,0 +1,8 @@
+driver,ecr_sequential,ecr_shapley,ratio_pts_sequential,ratio_pts_shapley
+premium_volume,67.9795,66.7277,-10.2916,-10.5781
+reserve_volume,66.7174,67.8430,-9.1748,-10.7563
+catastrophe_exposure,-7.5807,-7.5631,1.0003,1.2002
+investments,1.3625,1.4024,-0.1805,-0.2228
+reinsurance_and_receivables,10.9150,10.9834,-1.4344,-1.7429
+other,0.0000,0.0000,0.0000,0.0000
+available_capital,0.0000,0.0000,39.5739,41.5928

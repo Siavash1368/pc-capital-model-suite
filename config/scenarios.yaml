@@ -1,0 +1,44 @@
+# Stress sizes, capital actions and plan assumptions. All are illustrative choices,
+# not company figures.
+
+stresses:
+  cat_1_in_250:        {return_period: 250}
+  reserve_deterioration: {pct: 0.10, sensitivities: [0.05, 0.15]}
+  spreads_up:          {bp: 200}
+  equities_down:       {pct: 0.30}
+  rates_up:            {bp: 100}
+  rates_down:          {bp: -100}
+  reinsurer_downgrade: {notches: 2}
+  combined:            {components: [cat_1_in_250, spreads_up, reserve_deterioration]}
+
+actions:
+  quota_share:
+    book: re_casualty
+    cession: 0.20
+    expected_loss_ratio: 0.65        # assumption for the recoverable that builds up in year one
+    reinsurer_bscr_rating: 3
+    ceded_margin: 0.05               # underwriting margin given up, net of ceding commission (assumption)
+  lpt:
+    book: corporate_runoff
+    share: 1.0
+    premium_over_reserves: 0.05      # price above the best-estimate reserves ceded (assumption)
+    collateral_share: 0.90           # funds withheld / collateral, in line with the existing LPTs
+    counterparty_bscr_rating: 4
+  dividend:
+    amount: 200.0
+  acquisition:
+    premium_by_book: {ins_casualty: 200.0}
+    reserve_by_book: {ins_casualty: 300.0}
+    price: 180.0
+    net_assets_acquired: 120.0
+
+cost_of_capital: 0.10
+
+projection:
+  years: 3
+  plans:
+    base:     {nwp_growth: 0.08, combined_ratio: 0.917, investment_yield: 0.045, payout_ratio: 0.30}
+    upside:   {nwp_growth: 0.12, combined_ratio: 0.900, investment_yield: 0.050, payout_ratio: 0.30}
+    downside: {nwp_growth: 0.03, combined_ratio: 0.980, investment_yield: 0.035, payout_ratio: 0.30}
+  reserve_to_premium_growth: 0.6     # reserves grow at 60% of the premium growth rate (assumption)
+  interest_expense: 45.0             # USD m per year on debt (assumption, near the disclosed 2025 level)

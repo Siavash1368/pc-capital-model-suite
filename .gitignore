@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+.venv/
+# raw downloads are reproducible with `python -m pccap fetch`; the manifest is kept
+data/raw/*
+!data/raw/MANIFEST.csv
+data/interim/

@@ -1,0 +1,111 @@
+framework,parameter,status,source,has_value
+bscr,statutory_lines_of_business.count,verified,"C9.1 Schedule III, PDF p.69; C21.1 Schedule XI mapping table, PDF p.122",True
+bscr,statutory_lines_of_business.lines,verified,"C21.1 table 'Statutory lines of business (Schedule III)', PDF p.122 (line definitions on PDF p.70-71; lines 8 and 9 confirmed as Credit/surety on PDF p.213)",True
+bscr,geographic_zones.count,verified,"C10.1 Schedule IIIA, PDF p.72; D7.3, PDF p.197; D8.3, PDF p.202",True
+bscr,geographic_zones.zones,verified,"C10.2 Underwriting Zone table, PDF p.72-73 (referred to as 'Table 6D' in D7.4d / D8.5c)",True
+bscr,bscr_rating_scale.rating_mapping,verified,"C2.3d, C2.3e, C2.3i-C2.3l, PDF p.49-51",True
+bscr,bscr_rating_scale.reinsurer_rating_mapping_am_best_fsr,verified,"Schedule XVIII instructions, PDF p.131",True
+bscr,bscr_rating_scale.reinsurer_special_ratings,verified,"Schedule XVIII instructions (iii)-(v), PDF p.131",True
+bscr,premium_risk.exposure_definition,verified,"D7 formula definitions, PDF p.198; C13.1, PDF p.76",True
+bscr,premium_risk.capital_factor_base_exposure_by_line,verified,"Group Solvency Requirement Amendment Rules 2024, Schedule I, Table 6C col (2) chi^1, PDF p.63-64",True
+bscr,premium_risk.capital_factor_fp_existing_by_line,verified,"Group Solvency Requirement Amendment Rules 2024, Schedule I, Table 6C col (4) chi^2, PDF p.63-64",True
+bscr,premium_risk.capital_factor_fp_future_by_line,verified,"Group Solvency Requirement Amendment Rules 2024, Schedule I, Table 6C col (6) chi^3, PDF p.63-64",True
+bscr,premium_risk.line_of_business_correlation_matrix,verified,"Group Solvency Requirement Amendment Rules 2024, Schedule I, Table 6B, PDF p.62",True
+bscr,premium_risk.property_catastrophe_line_excluded,verified,"D7.1, PDF p.197",True
+bscr,premium_risk.geographic_diversification_reduction,verified,"Handbook D7.4d, PDF p.200; Group Solvency Requirement Amendment Rules 2024, Schedule I, Table 6C instruction (d), PDF p.64",True
+bscr,premium_risk.catastrophe_premium_adjustment,verified,"D7 Premium Risk Capital Charge formula, PDF p.197-198; items (c)-(d), PDF p.199-200",True
+bscr,premium_risk.industry_catastrophe_loss_ratio,verified,"D10.5 Netcatprem definition, PDF p.210",True
+bscr,premium_risk.concentration_adjustment_factor_minimum,verified,"Group Solvency Requirement Amendment Rules 2024, Schedule I, paragraph 7 (old-basis premium risk formula), PDF p.13; handbook Glossary, PDF p.223",True
+bscr,reserve_risk.exposure_definition,verified,"D8.1, PDF p.202; D8 items (a), PDF p.203",True
+bscr,reserve_risk.capital_factor_by_line,verified,"Group Solvency Requirement Amendment Rules 2024, Schedule I, Table 7B, PDF p.68",True
+bscr,reserve_risk.line_of_business_correlation_matrix,verified,"Group Solvency Requirement Amendment Rules 2024, Schedule I, Table 7A, PDF p.67",True
+bscr,reserve_risk.geographic_diversification_reduction,verified,"Handbook D8.5c, PDF p.204; Group Solvency Requirement Amendment Rules 2024, Schedule I, Table 7B instruction (c), PDF p.68-69",True
+bscr,fixed_income_risk.formula,verified,"D2.3, PDF p.164",True
+bscr,fixed_income_risk.asset_classes,verified,"D2 Items (a)-(g), PDF p.165-167",True
+bscr,fixed_income_risk.capital_factors_by_class_and_rating,verified,"Group Solvency Requirement Amendment Rules 2024, Schedule I, Table 1A, PDF p.38-40",True
+bscr,fixed_income_risk.illustrative_factors_from_worked_example,verified,"Handbook C22 worked example, PDF p.125; confirmed by Group Solvency Requirement Amendment Rules 2024, Schedule I, Table 1A, PDF p.38-40",True
+bscr,fixed_income_risk.cash_diversification_adjustment_max,verified,"Instructions Affecting Fixed Income Investment Risk (d)-(e), PDF p.167",True
+bscr,fixed_income_risk.credit_derivative_spread_shocks,verified,"Group Solvency Requirement Amendment Rules 2024, Schedule I, Table 1B, PDF p.41",True
+bscr,equity_risk.formula,verified,"D3.2-D3.3, PDF p.169-170",True
+bscr,equity_risk.type_membership,verified,"D3 Items (a)-(d), PDF p.171-173",True
+bscr,equity_risk.shocks_by_class,verified,"Group Solvency Requirement Amendment Rules 2024, Schedule I, Table 2B, PDF p.44-46",True
+bscr,equity_risk.strategic_holdings_and_duration_based_charge,verified,"B6 Look-through, paragraph (a), PDF p.31",True
+bscr,equity_risk.qualifying_unlisted_equity_cap_share_of_investments,verified,"B9.4 Qualifying unlisted equity investments, PDF p.44",True
+bscr,interest_rate_liquidity_risk.option_1_formula,verified,"D4.4, PDF p.175",True
+bscr,interest_rate_liquidity_risk.option_1_shock,verified,"D4.2, PDF p.175",True
+bscr,interest_rate_liquidity_risk.option_1_asset_base,verified,"D4.5-D4.7, PDF p.175-176",True
+bscr,interest_rate_liquidity_risk.option_2_formula,verified,"D4.10, PDF p.176",True
+bscr,interest_rate_liquidity_risk.option_2_offset_parameters,verified,"D4.10 OffSet_ScenarioBased formula, PDF p.176",True
+bscr,interest_rate_liquidity_risk.option_2_shock_vectors,to_verify,"Group Solvency Requirement Amendment Rules 2024, Schedule I, Table 3B footnote, PDF p.49-52; handbook C30.i, PDF p.142",False
+bscr,interest_rate_liquidity_risk.option_switching,verified,"D4.1, PDF p.175",True
+bscr,currency_risk.default_shock,verified,"Instructions Affecting Currency Risk (a), PDF p.190",True
+bscr,currency_risk.pegged_currency_shocks,verified,"Instructions Affecting Currency Risk (a), (c)-(l), PDF p.190-192",True
+bscr,currency_risk.proxy_bscr_factor_rule,verified,"D5.3, PDF p.184; D5.4 definitions, PDF p.185-186",True
+bscr,currency_risk.minimum_coverage_of_balance_sheet,verified,"D5.1, PDF p.184; Instructions (m), PDF p.192",True
+bscr,currency_risk.table_4a,verified,"Group Solvency Requirement Amendment Rules 2024, Schedule I, Table 4A and instructions, PDF p.55-58",True
+bscr,concentration_risk.formula,verified,"D6.3, PDF p.193; Instructions (a), PDF p.196",True
+bscr,concentration_risk.number_of_largest_counterparties,verified,"Instructions Affecting Concentration Risk (a), PDF p.196",True
+bscr,concentration_risk.capital_factors_by_asset_class_and_rating,verified,"Group Solvency Requirement Amendment Rules 2024, Schedule I, Table 5A, PDF p.59-60",True
+bscr,concentration_risk.asset_classes,verified,"D6 Items (a)-(h), PDF p.193-195",True
+bscr,credit_risk.formula,verified,"D9.4, PDF p.205",True
+bscr,credit_risk.receivable_categories,verified,"D9.1, PDF p.205; D9 Items (a)-(c), PDF p.206-207",True
+bscr,credit_risk.capital_factors_receivables,verified,"Group Solvency Requirement Amendment Rules 2024, Schedule I, Table 8A, PDF p.69",True
+bscr,credit_risk.capital_factors_reinsurance_by_bscr_rating,verified,"Group Solvency Requirement Amendment Rules 2024, Schedule I, Table 8A (i) and (ii), PDF p.69-70",True
+bscr,credit_risk.reinsurance_diversification_adjustment_max,verified,"D9.4 mu_r definition, PDF p.205; D9.9(c)-(d) and D9.10(d)-(e), PDF p.208",True
+bscr,credit_risk.reinsurance_exposure_basis,verified,"D9.2, PDF p.205; D9.8-D9.10, PDF p.207-208",True
+bscr,credit_risk.collateral_haircut,verified,"Schedule XVIII instruction (g), PDF p.130",True
+bscr,credit_risk.otc_derivative_formula,verified,"D9.4, PDF p.205",True
+bscr,credit_risk.otc_derivative_factors,verified,"Group Solvency Requirement Amendment Rules 2024, Schedule I, Table 8B, PDF p.71",True
+bscr,catastrophe_risk.total_formula,verified,"D10.2, PDF p.209",True
+bscr,catastrophe_risk.natural_catastrophe.formula,verified,"D10.5, PDF p.209-210",True
+bscr,catastrophe_risk.natural_catastrophe.pml_confidence_level_tvar,verified,"D10.4, PDF p.209; D10 items (a)-(b), PDF p.210",True
+bscr,catastrophe_risk.natural_catastrophe.industry_catastrophe_loss_ratio,verified,"D10.5 Netcatprem definition, PDF p.210",True
+bscr,catastrophe_risk.natural_catastrophe.net_cat_premium_definition,verified,"Handbook D10.5, PDF p.210 and items (c)-(f), PDF p.210-211; Group Solvency Requirement Amendment Rules 2024, Schedule I, paragraph 37(i), PDF p.72",True
+bscr,catastrophe_risk.natural_catastrophe.reinsurance_credit_risk_factor,verified,"D10.5 CR_PML definition, PDF p.210; item (g), PDF p.211",True
+bscr,catastrophe_risk.natural_catastrophe.collateral_recognition_share,verified,"D10.5 (b) 'reduced by 2%', PDF p.210; item (i) formula, PDF p.211",True
+bscr,catastrophe_risk.man_made_catastrophe.formula,verified,"D10.7, PDF p.212-213",True
+bscr,catastrophe_risk.man_made_catastrophe.transitional_factor,verified,"D10.7 Transitional_mmcat definition, PDF p.213",True
+bscr,catastrophe_risk.man_made_catastrophe.marine_formula,verified,"D10.7 definitions, PDF p.213; C. Marine, PDF p.219",True
+bscr,catastrophe_risk.man_made_catastrophe.credit_surety_option_a_correlation,verified,"D10.7 Option A (ICS), PDF p.213",True
+bscr,catastrophe_risk.man_made_catastrophe.trade_credit_stress_factors,verified,"D10 Option A, PDF p.214; table 'Credit stress factors for trade credit', PDF p.217",True
+bscr,catastrophe_risk.man_made_catastrophe.mortgage_insurance_home_price_decline,verified,"B.1(i) Mortgage insurance scenario, PDF p.216",True
+bscr,catastrophe_risk.man_made_catastrophe.surety_scenario,verified,"B.1(iii) Surety, PDF p.217",True
+bscr,catastrophe_risk.man_made_catastrophe.credit_surety_option_b_formula,verified,"D10 Option B (SII), PDF p.214; PDF p.218",True
+bscr,catastrophe_risk.man_made_catastrophe.credit_surety_option_b_parameters,verified,"B.2(i)-(iii), PDF p.218-219; D10 definitions, PDF p.215",True
+bscr,catastrophe_risk.man_made_catastrophe.terrorism_scenario_radius_metres,verified,"A. Terrorism, PDF p.215",True
+bscr,catastrophe_risk.man_made_catastrophe.aviation_scenario,verified,"D. Aviation, PDF p.219; D10 definitions, PDF p.213",True
+bscr,catastrophe_risk.man_made_catastrophe.calibration_target_tvar,verified,"D10.7, PDF p.212",True
+bscr,operational_risk.formula,verified,"D1.7, PDF p.160; summary line item 13, PDF p.162",True
+bscr,operational_risk.charge_by_cira_score_class_4_and_3b,verified,"C33 Items for Class 4 and 3B Insurers, (g)(ii) CIRA Scoring Grid, PDF p.153",True
+bscr,operational_risk.charge_by_cira_score_class_3a,verified,"C33 Items for Class 3A Insurers, (c)(ii) CIRA Scoring Grid, PDF p.156",True
+bscr,operational_risk.charge_by_cira_score_current_basis_rules_2024,verified,"Group Solvency Requirement Amendment Rules 2024, Schedule I, paragraph 45 and Table 16G, PDF p.83",True
+bscr,operational_risk.charge_range,verified,"Group Solvency Requirement Amendment Rules 2024, Schedule I, paragraph 45, PDF p.83; paragraph 18 and Table 16, PDF p.25; handbook D1.7, PDF p.160 and C33.7, PDF p.146",True
+bscr,correlation_matrices.basic_bscr,verified,"D1.3 Table A - Basic BSCR Correlation Matrix, PDF p.158",True
+bscr,correlation_matrices.basic_bscr_group,verified,"Group Solvency Requirement Amendment Rules 2024, Schedule I, paragraph 22, Table A, PDF p.31-32",True
+bscr,correlation_matrices.market_risk,verified,"D1.4 Table B - Market Risk Module Correlation Matrix, PDF p.159",True
+bscr,correlation_matrices.market_risk_parameter_a,verified,"D1.4 CorrMarket definition, PDF p.158",True
+bscr,correlation_matrices.p_and_c_risk,verified,"D1.5 Table C - P&C Risk Module Correlation Matrix, PDF p.159",True
+bscr,correlation_matrices.equity_risk,verified,"D3.2 Table 2A - Equity Risk Charge Correlation Matrix, PDF p.169",True
+bscr,correlation_matrices.catastrophe_nat_vs_man_made,verified,"D10.2 (square root of sum of squares), PDF p.209",True
+bscr,correlation_matrices.man_made_catastrophe_perils,verified,"D10.7 (square root of sum of squares), PDF p.212",True
+bscr,correlation_matrices.credit_surety_option_a,verified,"D10.7 Option A (ICS), PDF p.213",True
+bscr,correlation_matrices.premium_risk_lines_of_business,verified,"Group Solvency Requirement Amendment Rules 2024, Schedule I, Table 6B, PDF p.62",True
+bscr,correlation_matrices.reserve_risk_lines_of_business,verified,"Group Solvency Requirement Amendment Rules 2024, Schedule I, Table 7A, PDF p.67",True
+bscr,capital_adjustments.top_level_formula,verified,"D1.2, PDF p.157; D1.9, PDF p.160; summary line 18, PDF p.162",True
+bscr,capital_adjustments.regulatory_capital_adjustment,verified,"D11.2-D11.3, PDF p.220",True
+bscr,capital_adjustments.unregulated_entities_capital_charge_group,verified,"Group Solvency Requirement Amendment Rules 2024, Schedule I, paragraph 47, PDF p.89 (old basis paragraph 20, PDF p.31)",True
+bscr,capital_adjustments.loss_absorbing_capacity_of_technical_provisions,verified,"D11.4, PDF p.220-221",True
+bscr,capital_adjustments.lac_dt_formula,verified,"Handbook D11.5, PDF p.221; Group Solvency Requirement Amendment Rules 2024, Schedule I, paragraph 49, PDF p.90",True
+bscr,capital_adjustments.lac_dt_cap_share_of_bscr,verified,"D11.5, PDF p.221; B7.11, PDF p.37",True
+bscr,capital_adjustments.lac_dt_limit,verified,"B7.11-B7.12, PDF p.37-38; D11.5, PDF p.221",True
+bscr,capital_adjustments.lac_dt_tax_rate,verified,"D11.5, PDF p.221",True
+bscr,capital_adjustments.bermuda_cit_not_reflected,verified,"B7.4-B7.6, PDF p.35-36",True
+bscr,transitional_arrangements.man_made_catastrophe_phase_in,verified,"D10.7 Transitional_mmcat, PDF p.213",True
+bscr,transitional_arrangements.bscr_reform_transitional_weights,verified,"Group Solvency Requirement Amendment Rules 2024, Schedule I, paragraph 1, PDF p.4-5 and paragraph 25, PDF p.34; Class 4 and Class 3B Solvency Requirement Amendment Rules 2024, Schedule I paragraph 1, PDF p.4",True
+bscr,capital_requirements.ecr_definition,verified,"D1.13, PDF p.160; A1, PDF p.5; Glossary, PDF p.223",True
+bscr,capital_requirements.target_capital_level_multiple_of_ecr,verified,"D1.14, PDF p.160; A1, PDF p.5",True
+bscr,capital_requirements.msm_rule,to_verify,"D1.12, PDF p.160; B2 (v), PDF p.16",False
+bscr,capital_requirements.calibration,verified,"C18 Schedule IX 'Regulatory capital', PDF p.110",True
+bscr,capital_requirements.bscr_ratio,verified,"D1.15, PDF p.160",True
+bscr,capital_requirements.ecr_ratio,verified,"D1.16, PDF p.160",True
+bscr,capital_requirements.regulatory_action_levels,verified,"D1.18, PDF p.161",True

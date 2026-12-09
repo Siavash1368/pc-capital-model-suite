@@ -1,0 +1,7 @@
+line,line_name,companies,cov_ultimate_mack,cov_one_year_mw,one_year_share_of_ultimate,cov_bootstrap,bootstrap_var995_over_mean,median_company_cov_ultimate,factor_995_one_year_industry,factor_995_one_year_company,share_inside_mack_95,aggregate_error
+comauto,Commercial auto,119,0.0529,0.0394,0.7392,0.0447,0.1162,0.3775,0.1059,0.9499,0.8403,-0.0009
+medmal,Medical malpractice (claims made),18,0.1057,0.0825,0.7843,0.0778,0.2300,0.3146,0.2322,0.8160,0.6667,-0.2377
+othliab,Other liability (occurrence),154,0.0661,0.0500,0.7609,0.0568,0.1536,0.5207,0.1361,1.4861,0.7338,-0.1222
+ppauto,Private passenger auto,134,0.0486,0.0446,0.9159,0.0345,0.0895,0.1742,0.1206,0.4857,0.7388,-0.1147
+prodliab,Products liability (occurrence),7,0.2938,0.2310,0.7750,1.6916,1.4886,0.9019,0.7529,3.1610,0.7143,-0.5563
+wkcomp,Workers' compensation,58,0.0382,0.0307,0.8008,0.0370,0.0964,0.1883,0.0817,0.4550,0.6034,-0.1102

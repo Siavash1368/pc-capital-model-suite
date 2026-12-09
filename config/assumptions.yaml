@@ -1,0 +1,137 @@
+# Everything the model needs that the reference company does not disclose.
+# Each entry: value + one-line rationale. These are assumptions, not facts about
+# SiriusPoint. Changing them changes the results; see docs/limitations.md.
+
+line_mapping:
+  rationale: >
+    The 10-K reports ten books (segment x line). The BSCR needs 24 statutory lines. The split of
+    each book across statutory lines is not disclosed, so each book is mapped by judgement from
+    the business descriptions in the 10-K. Weights sum to 1 per book.
+  value:
+    ins_accident_health:      {health: 1.0}
+    ins_casualty:             {us_casualty: 0.50, us_professional: 0.30, international_casualty_non_motor: 0.20}
+    ins_other_specialties:    {energy_offshore_marine: 0.40, aviation: 0.30, credit_surety: 0.30}
+    ins_property_other:       {property: 1.0}
+    ins_property_catastrophe: {property_catastrophe: 1.0}
+    re_casualty:              {us_casualty: 0.40, us_casualty_non_proportional: 0.20, us_professional: 0.20, international_casualty_non_motor: 0.20}
+    re_other_specialties:     {energy_offshore_marine: 0.35, aviation: 0.25, credit_surety: 0.40}
+    re_property_other:        {property: 0.60, property_non_proportional: 0.40}
+    re_property_catastrophe:  {property_catastrophe: 1.0}
+    corporate_runoff:         {us_casualty: 0.50, us_casualty_non_proportional: 0.50}
+
+premium_exposure:
+  basis:
+    value: nwp_from_nep_mix
+    rationale: >
+      Net written premium by line is not disclosed. Each segment's disclosed NWP is spread over
+      its lines in proportion to disclosed net earned premium by line.
+  multi_year_future_premium:
+    value: 0.0
+    rationale: No disclosure of qualifying multi-year policies; FPExisting and FPFuture set to zero.
+  geographic_diversification:
+    value: false
+    rationale: Premium and reserves by BSCR zone are not disclosed; the optional adjustment is not taken.
+
+reserve_exposure:
+  basis:
+    value: ebs_total_by_gaap_mix
+    rationale: >
+      The disclosed EBS best-estimate net loss provision (group total) is spread over the ten books
+      in proportion to US GAAP net reserves by line from the 10-K.
+
+investments:
+  structured_ig_rating_mix:
+    value: {AAA: 0.45, AA: 0.25, A: 0.20, BBB: 0.10}
+    rationale: >
+      Ratings are disclosed for all debt securities together, not by asset class. Agency RMBS/CMBS
+      and US government securities are placed in AA (US sovereign rating); non-agency structured
+      securities are assumed mostly senior tranches; corporates take the remaining rating buckets.
+  below_bbb_bscr_rating:
+    value: 5
+    rationale: '"Other" (below BBB or unrated, 1.6% of bonds) is treated as BB.'
+  cash_bscr_rating:
+    value: 3
+    rationale: Cash is assumed held at A-rated banks; the largest bank is assumed to hold 25% of cash.
+  cash_largest_counterparty_share:
+    value: 0.25
+    rationale: Not disclosed.
+  other_long_term_treatment:
+    value: {hedge_funds_and_private_equity_funds: other_equities, strategic_investments: strategic_holdings_unlisted, other_investments: other_equities}
+    rationale: Mapped to BSCR equity classes by description.
+  liability_duration_years:
+    value: 3.2
+    rationale: >
+      Not disclosed; the 10-K says asset duration is managed against liabilities. Set equal to the
+      disclosed asset duration, so the BSCR option-1 duration floor of 1 year applies.
+
+currency:
+  non_usd_liability_share:
+    value: 0.30
+    rationale: >
+      Liabilities by currency are not disclosed. About 40% of NWP is written in the UK and Europe,
+      part of it in USD; 30% of EBS liabilities is assumed non-USD and fully matched by assets,
+      so only the proxy-BSCR part of the currency charge arises.
+  ebs_total_liabilities_usd_m:
+    value: 9500.0
+    rationale: Economic balance sheet liabilities are not disclosed; set near US GAAP liabilities less the technical provision adjustment.
+
+credit:
+  not_rated_reinsurer_bscr_rating:
+    value: 4
+    rationale: >
+      Not-rated recoverables are mainly loss portfolio transfer counterparties that are regulated
+      (re)insurers; BSCR assigns rating 4 to unrated reinsurers regulated in an ICP-compliant regime
+      and meeting their capital requirement. Rating 8 is run as a sensitivity.
+  largest_reinsurer_net_share:
+    value: 0.21
+    rationale: Arch Re, 226.9 x (1 - 0.4% collateral) over total net-of-collateral recoverables 1,088.6.
+  receivables_in_course_of_collection_share:
+    value: 0.30
+    rationale: Split of insurance and reinsurance balances receivable between due and deferred (not yet due) is not disclosed.
+
+catastrophe:
+  event_rate_per_zone:
+    value: 0.5
+    rationale: Annual number of loss-causing events per zone for the synthetic event set; not disclosed.
+  other_zones_load:
+    value: 0.20
+    rationale: >
+      Only the four largest zones are disclosed. Aggregate cat metrics are grossed up by 20% for all
+      other zones and perils. A judgement, not a disclosure.
+  tax_basis:
+    value: pre_tax_net
+    rationale: The BSCR uses net PML before tax; the 10-K's "net after reinsurance and reinstatements" column is used.
+  collateral_for_cat_recoverables:
+    value: 0.0
+    rationale: Not disclosed.
+  non_propcat_share_of_aal:
+    value: 0.35
+    rationale: Share of modelled average annual cat loss arising outside the property catastrophe line (property other, specialty); not disclosed.
+  man_made_catastrophe_charge:
+    value: 0.0
+    rationale: Terrorism, aviation, marine and credit/surety accumulation inputs are not disclosed; charge not modelled (understates the BSCR).
+
+operational:
+  charge_pct:
+    value: 0.05
+    rationale: The risk-management (CIRA) score is confidential; the grid runs from 1% to 20% and 5% is assumed.
+
+tax:
+  rate:
+    value: 0.15
+    rationale: Disclosed 2025 effective tax rate is 15.1%; used for stress and action effects on available capital.
+  lac_dt:
+    value: 0.0
+    rationale: >
+      Net deferred tax position is an asset, so the LAC DT limit is zero under the BSCR formula; the
+      BMA has also said Bermuda corporate income tax is not yet to be reflected.
+
+concentration:
+  charge:
+    value: 0.0
+    rationale: The ten largest counterparty exposures are not disclosed; not modelled (understates the BSCR).
+
+management:
+  target_ecr_ratio:
+    value: 2.0
+    rationale: Illustrative management target for buffers and capital actions; not a company statement.
