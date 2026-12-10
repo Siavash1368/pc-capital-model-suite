@@ -128,6 +128,7 @@ parameter still marked `to_verify` (`--allow-draft` overrides).
 | `docs/*_formula_notes.md` | Framework formulas with page or article references |
 | `docs/bscr_source_verification.md` | BMA factor tables against the rules as made |
 | `docs/excel_notes.md`, `powerbi/README.md`, `docs/powerbi_measures.dax` | Workbook, Power BI |
+| `reports/financial_statement_inputs.xlsx` | Every financial-statement figure used, YE2025 and YE2024, with document and page, and how each becomes a model input (`python -m pccap fs-inputs`) |
 
 ## Validation
 
