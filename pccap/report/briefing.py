@@ -61,36 +61,46 @@ def disclosed_bridge(rec: pd.DataFrame) -> dict:
             "model_required_change": y.loc[2025, "model_ecr"] - y.loc[2024, "model_ecr"]}
 
 
-def headroom_chart(ev: pd.DataFrame, stress: pd.DataFrame):
-    """Headroom over each framework's own threshold, base and combined stress, as % of available capital."""
+HEADROOM_VIEWS = ("BSCR", "US RBC", "BCAR")
+HEADROOM_TITLE = "On this model, the rating-agency view has the least headroom"
+
+
+def headroom_rows(ev: pd.DataFrame, stress: pd.DataFrame) -> pd.DataFrame:
+    """Base and combined-stress headroom for the views shown on the chart, least headroom last.
+
+    Only views that apply to the company and rest on a published formula or public criteria are shown:
+    the S&P-style proxy (no parameter verified) and the hypothetical group Solvency II figure are left out."""
     base = ev[ev["year_end"] == 2025].set_index("framework")
     comb = stress[stress["scenario"] == "combined"].set_index("framework")
-    order = base.sort_values("headroom_pct_of_available").index.tolist()
+    rows = pd.DataFrame({"headroom": base["headroom"],
+                         "base_pct": base["headroom_pct_of_available"] * 100,
+                         "combined_pct": comb["headroom_pct_of_available"] * 100}).loc[list(HEADROOM_VIEWS)]
+    return rows.sort_values("base_pct", ascending=False)
+
+
+def headroom_chart(ev: pd.DataFrame, stress: pd.DataFrame):
+    """Headroom over each view's own threshold, base and combined stress, as % of available capital."""
+    rows = headroom_rows(ev, stress).iloc[::-1]          # barh draws bottom-up: least headroom at the bottom
     labels = {"BSCR": "Bermuda BSCR\n(group regulator)", "US RBC": "US RBC\n(US entity, constructed)",
-              "BCAR": "AM Best BCAR\n(rating agency)", "S&P proxy": "S&P-style proxy\n(rating agency)",
-              "Solvency II": "Solvency II\n(comparison only)"}
-    fig, ax = plt.subplots(figsize=(9.2, 4.8))
-    for k, fw in enumerate(order):
-        b = base.loc[fw, "headroom_pct_of_available"] * 100
-        c = comb.loc[fw, "headroom_pct_of_available"] * 100
-        applies = bool(base.loc[fw, "applies_to_the_company"])
-        ax.barh(k + 0.19, b, height=0.36, color=NAVY if applies else GREY)
+              "BCAR": "AM Best BCAR\n(rating agency, approximation)"}
+    fig, ax = plt.subplots(figsize=(9.2, 3.9))
+    for k, (fw, r) in enumerate(rows.iterrows()):
+        b, c = r["base_pct"], r["combined_pct"]
+        ax.barh(k + 0.19, b, height=0.36, color=NAVY)
         ax.barh(k - 0.19, c, height=0.36, color=RED if c < 0 else LIGHT)
-        ax.text(b + 1, k + 0.19, f"{b:.0f}%  (USD {base.loc[fw, 'headroom']:,.0f}m)", va="center", fontsize=9,
-                color=NAVY)
-        ax.text(c + 1 if c >= 0 else c - 1, k - 0.19, f"{c:.0f}%" if abs(c) >= 0.5 else "just below 0", va="center",
+        ax.text(b + 1, k + 0.19, f"{b:.0f}%  (USD {r['headroom']:,.0f}m)", va="center", fontsize=9, color=NAVY)
+        ax.text(c + 1 if c >= 0 else c - 1, k - 0.19, f"{c:.0f}%", va="center",
                 ha="left" if c >= 0 else "right", fontsize=9, color=RED if c < 0 else DGREY)
     ax.axvline(0, color=NAVY, lw=0.9)
-    ax.set_yticks(range(len(order))); ax.set_yticklabels([labels.get(f, f) for f in order])
-    ax.set_xlabel("Headroom over the framework's own threshold, % of available capital")
-    ax.set_xlim(-25, 62)
+    ax.set_yticks(range(len(rows))); ax.set_yticklabels([labels[f] for f in rows.index])
+    ax.set_xlabel("Headroom over the view's own threshold, % of available capital")
+    ax.set_xlim(-25, 66)
     handles = [Patch(color=NAVY, label="base, year-end 2025"),
                Patch(color=LIGHT, label="combined stress: catastrophe + spreads + reserves"),
                Patch(color=RED, label="threshold breached")]
-    ax.legend(handles=handles, frameon=False, fontsize=9, loc="upper center", bbox_to_anchor=(0.45, -0.16),
+    ax.legend(handles=handles, frameon=False, fontsize=9, loc="upper center", bbox_to_anchor=(0.45, -0.2),
               ncol=3)
-    ax.set_title("The rating-agency view has the least room; regulatory capital is not the constraint",
-                 fontsize=11, color=NAVY, loc="left")
+    ax.set_title(HEADROOM_TITLE, fontsize=11, color=NAVY, loc="left")
     _style(ax)
     fig.tight_layout()
     return _save(fig, "headroom")

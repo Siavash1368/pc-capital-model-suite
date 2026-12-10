@@ -37,3 +37,16 @@ def test_charts_are_written(tmp_path, monkeypatch):
     attr = pd.read_csv(briefing.REPORTS / "ratio_attribution.csv")
     assert briefing.headroom_chart(ev, stress).stat().st_size > 0
     assert briefing.bridge_chart(rec, attr).stat().st_size > 0
+
+
+def test_headroom_chart_shows_only_the_three_applicable_views():
+    fws = ["BSCR", "Solvency II", "US RBC", "BCAR", "S&P proxy"]
+    ev = pd.DataFrame({"framework": fws, "year_end": 2025, "headroom": [1650.0, 523.0, 325.0, 655.0, 916.0],
+                       "headroom_pct_of_available": [0.48, 0.15, 0.42, 0.24, 0.39]})
+    stress = pd.DataFrame({"framework": fws, "scenario": "combined",
+                           "headroom_pct_of_available": [0.24, -0.16, 0.11, -0.15, 0.0]})
+    rows = briefing.headroom_rows(ev, stress)
+    assert list(rows.index) == ["BSCR", "US RBC", "BCAR"]          # most headroom first, BCAR last
+    assert "S&P proxy" not in rows.index and "Solvency II" not in rows.index
+    assert rows.loc["BCAR", "combined_pct"] == pytest.approx(-15.0)
+    assert briefing.HEADROOM_TITLE == "On this model, the rating-agency view has the least headroom"

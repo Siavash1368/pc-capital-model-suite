@@ -3,7 +3,8 @@
 **Basis.** Written from public documents and this project's public-data model. Amounts are USD
 millions unless stated. **Disclosed** figures carry their document and page. **Model** figures are
 an approximation and are not the company's own: the model's Bermuda requirement is 10.3% above the
-disclosed one (section 5). Items that could not be verified from the filings are listed in section 6.
+disclosed one (section 5). Items that could not be verified from the filings are listed in
+section 6, and section 7 lists what internal data would settle.
 
 ## 1. Summary
 
@@ -13,7 +14,8 @@ disclosed one (section 5). Items that could not be verified from the filings are
 - After three rating upgrades in 2026, the constraint that matters is the rating-agency one. On
   the model, the regulatory view has about two and a half times the headroom of the BCAR view.
 - About 623 of capital sits in the Swedish subsidiary's Safety Reserve, where it supports the
-  ratings but cannot be freely moved. Group ratios therefore overstate deployable capital.
+  ratings but cannot be freely moved. This suggests group ratios show more capital than can be
+  deployed.
 
 ## 2. The 2025 move: 228% to 256%
 
@@ -55,8 +57,9 @@ year-end 2025, against the 25 that "strongest" requires.
 
 **Implications**
 
-- **The task shifts from earning the rating to protecting it.** On the model, headroom over the
-  Bermuda target capital level is 1,650, and headroom over the "strongest" BCAR level is 655.
+- **On this model, the rating-agency view is the one with less room after the upgrades.**
+  Headroom over the Bermuda target capital level is 1,650, and headroom over the "strongest"
+  BCAR level is 655.
 - **A severe combined year would test the rating first.** After a 1-in-250 catastrophe year,
   spreads 200 bp wider and reserves strengthened by 10%, the model's Bermuda ratio is 158% (target
   capital level 120%) and its BCAR is 13.9, below 25. Reserve strengthening is the most damaging
@@ -134,6 +137,29 @@ year-end 2025, against the 25 that "strongest" requires.
 5. **The 232% estimate** is the company's own figure for 30 September 2026. No Bermuda requirement
    has been published for that date, so the fall from 256% cannot be split between capital and
    requirement.
+
+## 7. What I would test with internal data
+
+Each item is a question the public data cannot answer, with the test that would settle it.
+
+1. **Geographic diversification credit.** Does the company's Bermuda calculation take this credit,
+   and across which zones? On the model, three disclosed underwriting regions give a credit of
+   about -178 on the requirement, more than the whole gap of 138. Test: rerun with the actual
+   split of premium and reserves by zone.
+2. **BCAR company-specific adjustments.** Which adjustments does AM Best apply to the reserve,
+   premium and catastrophe factors? The model uses neutral values. Test: replace them with the
+   factors in AM Best's own output and see whether headroom over the "strongest" level stays near
+   655, and whether BCAR still has less room than the Bermuda view.
+3. **Treatment of the RiverStone transfer.** What are the reserves covered, the price, the limit and
+   the collateral, and does any charge remain on the ceded reserves in each view? Test: rerun the
+   transfer on the actual terms and compare with the company's "over $200 million"; the model's
+   assumed terms give 293. A related question is whether run-off reserves already carry a lower
+   charge today, which on the model would be worth about -97 on the requirement.
+4. **Safety Reserve and preference shares in available capital.** How much of the Safety Reserve
+   counts in the group's Bermuda available capital, in which tier, and did the Series B preference
+   shares count in full before redemption? Test: rebuild available capital by tier and entity,
+   which would confirm or replace the 15-point estimate in section 3 and show how much capital
+   each entity can pay up.
 
 Sources: SiriusPoint Group Financial Condition Report 2025; Forms 10-K FY2025 and FY2024;
 SiriusPoint International SFCR 2025; third-quarter 2026 results release; AM Best release of

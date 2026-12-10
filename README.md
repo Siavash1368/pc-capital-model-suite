@@ -9,8 +9,8 @@ regulatory one, is the constraint that leaves least room, and a severe combined 
 "strongest" BCAR assessment at risk while the Bermuda ratio stays well above target.
 
 **Status: research prototype.** Built by one person from public, aggregated data. It is not
-SiriusPoint's model, uses no non-public information, has had no independent validation and is not
-a production system. It does not replicate any rating agency's proprietary model.
+SiriusPoint's model, uses no non-public information and is not a production system. Checks are
+the author's own. It does not replicate any rating agency's proprietary model.
 
 **Two-minute read:** the [management summary](docs/SiriusPoint_capital_summary.md).
 
@@ -52,7 +52,7 @@ Condition Report of SiriusPoint International Insurance Corporation (publ).
 
 1. **Rating-agency capital leaves less room than regulatory capital.** The model shows headroom of
    1,650 above the Bermuda target capital level, but 655 above the level the "strongest" BCAR
-   assessment needs. Capital decisions are better tested against the BCAR measure first.
+   assessment needs. On this model, the BCAR measure is the first one a capital action would reach.
 2. **A severe combined year threatens the rating assessment before the regulatory ratio.** After a
    1-in-250 catastrophe year, spreads 200 bp wider and reserves strengthened by 10%, the model's
    Bermuda ratio is 158% (target capital level: 120%), but its BCAR falls to 13.9 against the 25
@@ -85,7 +85,7 @@ Condition Report of SiriusPoint International Insurance Corporation (publ).
   Solvency II figure in the technical section is hypothetical, since the group is not subject to it.
 - **Reserve risk is calibrated on US primary lines** for accident years 1988 to 2007, which is the
   only public triangle data, and mapped to the company's lines by analogy.
-- **No independent validation.** Checks are the author's own (`docs/validation.md`).
+- **Checks are the author's own** (`docs/validation.md`). No third party has reviewed the model.
 
 | Component | State |
 |---|---|
