@@ -131,7 +131,7 @@ parameter still marked `to_verify` (`--allow-draft` overrides).
 
 ## Validation
 
-257 automated tests (all passing locally; in continuous integration the 27 Schedule P file tests skip because raw downloads are not committed): published reserving results, hand-calculated
+260 automated tests (all passing locally; in continuous integration the 27 Schedule P file tests skip because raw downloads are not committed): published reserving results, hand-calculated
 framework cases, AM Best's own worked BCAR example, correlation matrices, parameter source and
 status on every leaf, inputs tied to disclosed totals, stress monotonicity, attribution identities,
 Monte Carlo convergence and Euler allocation, Excel against Python, export integrity, dashboard
