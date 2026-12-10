@@ -11,6 +11,7 @@
   export     star-schema tables for a BI tool, CSV and Parquet (writes exports/)
   deck       board deck (PowerPoint) generated from the model results (writes reports/capital_deck.pptx)
   excel      Excel front end with a live-formula BSCR (writes excel/CapitalModel.xlsx)
+  briefing   charts for the README and the capital briefing (writes reports/briefing/)
   fs-inputs  workbook of the financial-statement figures the model uses (reports/financial_statement_inputs.xlsx)
   run-all    everything above (fetches first if raw data is missing)
 """
@@ -169,12 +170,18 @@ def cmd_fs_inputs(args) -> None:
     print("financial statement inputs ->", fs_inputs.build_workbook())
 
 
+def cmd_briefing(args) -> None:
+    from .report import briefing
+    out = briefing.build()
+    print("briefing charts ->", out["headroom"].parent)
+
+
 def cmd_run_all(args) -> None:
     from .io.cas_lrdb import raw_path
     if not raw_path("wkcomp", "1998-07").exists():
         cmd_fetch(argparse.Namespace(force=False))
     for step in (cmd_reserve, cmd_bscr, cmd_analysis, cmd_frameworks, cmd_economic, cmd_integrated, cmd_audit,
-                 cmd_export, cmd_deck, cmd_excel, cmd_fs_inputs):
+                 cmd_export, cmd_deck, cmd_excel, cmd_fs_inputs, cmd_briefing):
         step(args)
 
 
@@ -186,13 +193,14 @@ def main(argv=None) -> None:
     sub = parser.add_subparsers(dest="command", required=True)
     f = sub.add_parser("fetch"); f.add_argument("--force", action="store_true")
     for name in ("reserve", "bscr", "analysis", "frameworks", "economic", "integrated", "audit", "export",
-                 "deck", "excel", "fs-inputs", "run-all"):
+                 "deck", "excel", "fs-inputs", "briefing", "run-all"):
         sub.add_parser(name)
     args = parser.parse_args(argv)
     {"fetch": cmd_fetch, "reserve": cmd_reserve, "bscr": cmd_bscr, "analysis": cmd_analysis,
      "frameworks": cmd_frameworks, "economic": cmd_economic, "integrated": cmd_integrated,
      "audit": cmd_audit, "export": cmd_export, "deck": cmd_deck,
-     "excel": cmd_excel, "fs-inputs": cmd_fs_inputs, "run-all": cmd_run_all}[args.command](args)
+     "excel": cmd_excel, "fs-inputs": cmd_fs_inputs, "briefing": cmd_briefing,
+     "run-all": cmd_run_all}[args.command](args)
 
 
 if __name__ == "__main__":
