@@ -1,4 +1,4 @@
-"""Charts for the README and the capital briefing (docs/capital_briefing.md).
+"""Charts for the README and the management summary (docs/SiriusPoint_capital_summary.md).
 
 Built only from tables already written to reports/ by the earlier steps, so every number on a chart
 can be found in a CSV. Written to reports/briefing/.
@@ -76,7 +76,7 @@ def headroom_chart(ev: pd.DataFrame, stress: pd.DataFrame):
         applies = bool(base.loc[fw, "applies_to_the_company"])
         ax.barh(k + 0.19, b, height=0.36, color=NAVY if applies else GREY)
         ax.barh(k - 0.19, c, height=0.36, color=RED if c < 0 else LIGHT)
-        ax.text(b + 1, k + 0.19, f"{b:.0f}%  ({base.loc[fw, 'headroom']:,.0f}m)", va="center", fontsize=9,
+        ax.text(b + 1, k + 0.19, f"{b:.0f}%  (USD {base.loc[fw, 'headroom']:,.0f}m)", va="center", fontsize=9,
                 color=NAVY)
         ax.text(c + 1 if c >= 0 else c - 1, k - 0.19, f"{c:.0f}%" if abs(c) >= 0.5 else "just below 0", va="center",
                 ha="left" if c >= 0 else "right", fontsize=9, color=RED if c < 0 else DGREY)

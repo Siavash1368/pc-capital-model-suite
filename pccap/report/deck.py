@@ -992,8 +992,8 @@ def _s12_recommendations(prs, d) -> None:
     mods = pd.Series(d.results["BSCR"].by_module)
     ov = d.under["overall"].iloc[0]
     n_unver = int((d.audit["status"] != "verified").sum())
-    title = (f"Recommendations: manage capital to the {b} constraint, hold the buffer against the combined stress and "
-             "complete the run-off reserve transfer")
+    title = (f"What the model suggests: manage to the {b} measure, test the buffer against the combined stress, and the "
+             "run-off transfer adds the most room")
     s = _slide(prs, title,
                "Every figure repeats one from an earlier slide: integrated.evaluate (slide 2), "
                "integrated.binding(stress_all) "
@@ -1001,13 +1001,14 @@ def _s12_recommendations(prs, d) -> None:
                "(slide 9), bscr.compute by_module (slide 3), undercoverage.analyse (slide 11), base.audit (slide 11).")
     breach = comb["thresholds_breached"] != "none"
     holds = (d.stress[d.stress["framework"] == "BSCR"]["headroom"] > 0).all()
-    rows = [["", "Recommendation", "Evidence from the model", "Limitation to weigh"],
-            ["1", f"Set the capital buffer and risk appetite on the {b} measure, not on the regulatory ratio.",
+    rows = [["", "What the model suggests", "Evidence from the model", "Limitation to weigh"],
+            ["1", f"The {b} measure, not the regulatory ratio, is the one to set the capital buffer against.",
              f"{b} headroom is {fmt_m(bind['headroom'])} ({fmt_pct(bind['headroom_pct_of_available'])} of available) "
              f"against {fmt_m(ev.loc['BSCR', 'headroom'])} on the BSCR (slide 2).",
              f"{b} here is an approximation using {int(bind['unverified_parameters_used'])} unverified parameters; confirm "
              "against the agency's own model output."],
-            ["2", f"Defer further capital returns until the combined stress no longer breaches the {b} threshold." if breach
+            ["2", f"Capital returns are worth testing against the combined stress, which breaches the {b} threshold."
+             if breach
              else "Size capital returns so that the combined stress stays inside the buffer.",
              f"Combined stress: {comb['binding_framework']} headroom {fmt_m(comb['headroom'])}"
              + (f", thresholds breached: {comb['thresholds_breached']}" if breach else ", no breach")
@@ -1015,13 +1016,13 @@ def _s12_recommendations(prs, d) -> None:
              f"{fmt_m(after(div_sc))} (slide 8).",
              "Stress sizes are illustrative and the combination is severe"
              + ("; the BSCR threshold holds throughout." if holds else ".")],
-            ["3", "Complete the transfer of run-off reserves and test further run-off disposals.",
+            ["3", "The transfer of run-off reserves is the most efficient action modelled.",
              f"Modelled transfer adds {fmt_chg(after(lpt_sc) - base.loc[b, 'headroom'])} of {b} headroom and "
              f"{fmt_chg(lpt_bscr - base.loc['BSCR', 'headroom'])} "
              "on the BSCR (slide 8).",
              "Price and collateral are assumed, not the transaction's terms; the company's own estimate is on an "
              "undisclosed basis."],
-            ["4", "Price growth and acquisitions for the capital they use, and direct growth to the higher-return segment.",
+            ["4", "Growth and acquisitions use rating-agency capital; returns differ widely by segment.",
              f"Growth used {fmt_pct(used)} of the capital added in the year (slide 5); the acquisition case takes "
              f"{fmt_chg(after(acq_sc) - base.loc[b, 'headroom'])} of {b} headroom (slide 8); {seg.iloc[0]['segment']} "
              f"returns "
@@ -1029,7 +1030,7 @@ def _s12_recommendations(prs, d) -> None:
              f"{fmt_pct(seg.iloc[1]['return_on_allocated_capital'])} "
              f"for {seg.iloc[1]['segment']} (slide 9).",
              "One year of underwriting income; allocation depends on assumed volatilities and dependence."],
-            ["5", "Commission an independent review of reserve ranges before relying on reserve-risk diversification.",
+            ["5", "Reserve ranges merit independent review before reserve-risk diversification is relied on.",
              f"{_cap(MODULE_NAMES.get(mods.idxmax(), mods.idxmax()))} risk is the largest BSCR charge ({fmt_m(mods.max())}, "
              f"slide 3); back-tested 95% intervals covered {fmt_pct(ov['coverage_95'])} of outcomes (slide 11).",
              "Back-test data are US primary lines from 1988 to 2007, not this portfolio."]]

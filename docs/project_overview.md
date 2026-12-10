@@ -3,7 +3,7 @@
 Architecture, formulas, results, findings and limitations in one document. All figures are USD
 millions at year-end 2025 unless stated, and come from `python -m pccap run-all`. "Model" figures
 are this project's; "disclosed" figures are the company's public filings. For the short reading of
-the results, see `docs/capital_briefing.md`.
+the results, see `docs/SiriusPoint_capital_summary.md`.
 
 ---
 
